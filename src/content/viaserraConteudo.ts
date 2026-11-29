@@ -7,62 +7,64 @@
 
 import { VIASERRA_TESTE_DIAS } from "./viaserraPreco";
 
-export type IconeFuncao =
-  | "conflito"
-  | "arrastar"
-  | "painel"
-  | "status"
-  | "historico"
-  | "celular"
-  | "pagamento"
-  | "grupo"
-  | "ordem";
-
-export const VIASERRA_FUNCOES: { icone: IconeFuncao; titulo: string; texto: string }[] = [
+/** As funções em três momentos da rotina da pousada. Cada item foi conferido no app (ver o topo). */
+export const VIASERRA_MOMENTOS: { id: string; etapa: string; titulo: string; itens: { titulo: string; texto: string }[] }[] = [
   {
-    icone: "conflito",
-    titulo: "Sem quarto prometido duas vezes",
-    texto: "O mesmo quarto não aceita duas reservas nas mesmas datas. O calendário avisa na hora.",
+    id: "reserva",
+    etapa: "Quando a reserva chega",
+    titulo: "Responde “tem quarto?” olhando uma tela só.",
+    itens: [
+      {
+        titulo: "Nenhum quarto prometido duas vezes",
+        texto: "O mesmo quarto não aceita duas reservas nas mesmas datas. O aviso aparece na hora de salvar.",
+      },
+      {
+        titulo: "Grupo inteiro de uma vez",
+        texto: "Vários quartos para a mesma família ou excursão. Se um estiver ocupado, nada fica reservado pela metade.",
+      },
+      {
+        titulo: "Sinal registrado na reserva",
+        texto: "Lance o sinal e o restante por Pix, dinheiro ou cartão. A reserva mostra se está paga, com sinal ou a pagar.",
+      },
+    ],
   },
   {
-    icone: "arrastar",
-    titulo: "Arraste para mudar",
-    texto: "Mudou a data ou o quarto? Arraste a reserva. No computador, dá também para esticar ou encurtar a estadia.",
+    id: "recepcao",
+    etapa: "No dia a dia da recepção",
+    titulo: "Quem chega, quem sai e o que mudou.",
+    itens: [
+      {
+        titulo: "O dia num painel",
+        texto: "Ocupação, chegadas e saídas de hoje e a receita do mês, logo ao abrir.",
+      },
+      {
+        titulo: "Mudou a data? Arraste",
+        texto: "Troque o dia ou o quarto arrastando a reserva no calendário. No computador, dá para esticar ou encurtar a estadia.",
+      },
+      {
+        titulo: "Check-in e check-out marcados",
+        texto: "Cada reserva mostra se está confirmada, hospedada ou concluída.",
+      },
+    ],
   },
   {
-    icone: "painel",
-    titulo: "O dia numa tela",
-    texto: "Ocupação, chegadas e saídas de hoje e a receita do mês no painel.",
-  },
-  {
-    icone: "status",
-    titulo: "Check-in e check-out",
-    texto: "Cada reserva mostra o status: confirmada, hospedada ou concluída.",
-  },
-  {
-    icone: "historico",
-    titulo: "Histórico do hóspede",
-    texto: "As estadias anteriores de cada hóspede, para reconhecer quem volta.",
-  },
-  {
-    icone: "celular",
-    titulo: "No celular, como um app",
-    texto: "Instala na tela inicial e abre direto, sem procurar no navegador.",
-  },
-  {
-    icone: "pagamento",
-    titulo: "Sinal e pagamento parcial",
-    texto: "Lance o sinal e o restante por Pix, dinheiro ou cartão. A reserva mostra se está paga, com sinal ou a pagar.",
-  },
-  {
-    icone: "grupo",
-    titulo: "Reserva de grupo",
-    texto: "Vários quartos para o mesmo grupo de uma vez. Se um deles estiver ocupado, nada é reservado pela metade.",
-  },
-  {
-    icone: "ordem",
-    titulo: "Quartos na sua ordem",
-    texto: "Arrume os quartos como eles são na pousada. O calendário segue a mesma ordem.",
+    id: "pousada",
+    etapa: "Do jeito da sua pousada",
+    titulo: "No bolso de quem atende.",
+    itens: [
+      {
+        titulo: "Abre como um app no celular",
+        texto: "Instala na tela inicial e abre direto, sem procurar no navegador.",
+      },
+      {
+        titulo: "Histórico de cada hóspede",
+        texto: "As estadias anteriores à mão, para reconhecer quem volta.",
+      },
+      {
+        titulo: "Quartos na ordem da casa",
+        texto: "Arrume a lista como os quartos são na pousada. O calendário segue a mesma ordem.",
+      },
+    ],
   },
 ];
 
@@ -103,6 +105,6 @@ export const VIASERRA_PERGUNTAS: { id: string; pergunta: string; resposta: strin
     id: "privacidade",
     pergunta: "E os dados dos hóspedes?",
     resposta:
-      "Cada pousada só vê os próprios dados, com acesso por login e verificação em duas etapas disponível. A pousada pode exportar os dados da sua conta ou pedir a exclusão a qualquer momento.",
+      "Ficam guardados com criptografia, e o acesso é por login, com verificação em duas etapas se quiser. A pousada pode baixar todos os dados da conta ou pedir a exclusão a qualquer momento, como manda a LGPD.",
   },
 ];

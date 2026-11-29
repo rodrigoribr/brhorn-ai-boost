@@ -148,11 +148,42 @@
 /* DEV-0068: funções, depoimento e perguntas frequentes. */
 .viaserra-funcoes { padding-block: clamp(3rem, 7vw, 6rem); }
 .viaserra-funcoes h2, .viaserra-faq h2 { font-size: var(--text-section); }
-.viaserra-funcoes ul { display: grid; gap: 2rem 2rem; margin-top: 2rem; }
-.viaserra-funcoes li { display: grid; align-content: start; gap: .5rem; }
-.viaserra-funcoes li svg { color: var(--via-green); }
-.viaserra-funcoes h3 { font: 500 1.125rem/1.75rem var(--font-sans); }
-.viaserra-funcoes li p { max-width: 38ch; color: var(--color-muted); }
+.viaserra-funcoes-lead { max-width: 52ch; margin-top: .75rem; color: var(--color-muted); font-size: 1.125rem; line-height: 1.75rem; }
+
+.viaserra-momentos { display: grid; gap: 1rem; margin-top: 2.5rem; }
+
+.viaserra-momento {
+  --via-cartao: #f9f5ea;
+  --via-borda: #cbc3ad;
+  --via-texto-2: var(--color-muted);
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border: 1px solid var(--via-borda);
+  border-radius: 1rem;
+  background: var(--via-cartao);
+}
+
+.viaserra-momento:nth-child(2) { --via-cartao: var(--via-green-soft); --via-borda: #9eb6a2; }
+
+.viaserra-momento:nth-child(3) {
+  --via-cartao: var(--via-green);
+  --via-borda: var(--via-green);
+  --via-texto-2: #dceadd;
+  color: white;
+}
+
+.viaserra-momento-etapa { display: flex; align-items: center; gap: .5rem; color: var(--via-texto-2); font: 500 .75rem/1rem var(--font-outlier); text-transform: uppercase; letter-spacing: .04em; }
+.viaserra-momento-etapa span { display: inline-grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid currentColor; border-radius: 50%; }
+.viaserra-momento h3 { max-width: 16ch; font: 500 1.5rem/2rem var(--font-display); }
+.viaserra-momento ul { display: grid; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--via-borda); }
+.viaserra-momento:nth-child(3) ul { border-top-color: #ffffff40; }
+.viaserra-momento ul li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; }
+.viaserra-momento ul svg { margin-top: 3px; color: var(--via-green); }
+.viaserra-momento:nth-child(3) ul svg { color: #b9d8bd; }
+.viaserra-momento strong { display: block; font-weight: 600; }
+.viaserra-momento ul p { margin-top: .25rem; color: var(--via-texto-2); font-size: .875rem; line-height: 1.25rem; }
 
 .viaserra-prova { max-width: 680px; margin-top: 3rem; }
 .viaserra-prova blockquote { font: 500 1.5rem/2rem var(--font-display); }
@@ -206,11 +237,7 @@ body:has(.viaserra-page) [data-origem="botao_fixo"] { display: none; }
 }
 
 
-@media (min-width: 640px) {
-  .viaserra-funcoes ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (min-width: 960px) {
-  .viaserra-funcoes ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .viaserra-momentos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .viaserra-faq-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); column-gap: 3rem; }
 }

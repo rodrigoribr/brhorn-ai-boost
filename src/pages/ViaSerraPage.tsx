@@ -1,27 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  History,
-  KeyRound,
-  LayoutDashboard,
-  ListOrdered,
-  Move,
-  Plus,
-  ShieldCheck,
-  Smartphone,
-  UsersRound,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, Check, Plus } from "lucide-react";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { ViaSerraDemo } from "@/components/produto/ViaSerraDemo";
 import Footer, { FechoCarta } from "@/components/Footer";
 import { useAvisoAberto } from "@/components/AvisoCookies";
 import { CLASSE_LINK_TEXTO } from "@/components/home/classes";
 import { CLASSE_BOTAO_PRIMARIO } from "@/components/diagnostico/BotaoDiagnostico";
-import { type IconeFuncao, VIASERRA_DEPOIMENTO, VIASERRA_FUNCOES, VIASERRA_PERGUNTAS, VIASERRA_PROVA } from "@/content/viaserraConteudo";
+import { VIASERRA_DEPOIMENTO, VIASERRA_MOMENTOS, VIASERRA_PERGUNTAS, VIASERRA_PROVA } from "@/content/viaserraConteudo";
 import { VIASERRA_CONDICOES, VIASERRA_NOTA_CTA, VIASERRA_PLANOS, VIASERRA_TESTE_DIAS } from "@/content/viaserraPreco";
 import { useContactIntent } from "@/hooks/use-contact-intent";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -29,18 +15,6 @@ import { whatsappLink } from "@/lib/contato";
 import { type BotaoTeste, linkTesteViaSerra, origemDaChegada } from "@/lib/viaserraTeste";
 import { VideoTopo } from "./ViaSerraVideoTopo";
 import "./viaserra.css";
-
-const ICONES: Record<IconeFuncao, LucideIcon> = {
-  conflito: ShieldCheck,
-  arrastar: Move,
-  painel: LayoutDashboard,
-  status: KeyRound,
-  historico: History,
-  celular: Smartphone,
-  pagamento: Wallet,
-  grupo: UsersRound,
-  ordem: ListOrdered,
-};
 
 const MSG_WHATSAPP = "Olá! Vi o ViaSerra no site da brhorn e quero conversar sobre a gestão da minha pousada.";
 
@@ -141,19 +115,29 @@ const ViaSerraPage = () => {
 
         <section id="funcoes" className="viaserra-funcoes" aria-labelledby="viaserra-funcoes-titulo">
           <div className="viaserra-wrap">
-            <h2 id="viaserra-funcoes-titulo">O que o ViaSerra faz hoje</h2>
-            <ul>
-              {VIASERRA_FUNCOES.map(({ icone, titulo, texto }) => {
-                const Icone = ICONES[icone];
-                return (
-                  <li key={titulo}>
-                    <Icone size={22} aria-hidden="true" />
-                    <h3>{titulo}</h3>
-                    <p>{texto}</p>
-                  </li>
-                );
-              })}
-            </ul>
+            <h2 id="viaserra-funcoes-titulo">Do primeiro “tem quarto?” ao check-out.</h2>
+            <p className="viaserra-funcoes-lead">Tudo o que o ViaSerra já faz hoje, na ordem em que a pousada precisa.</p>
+            <ol className="viaserra-momentos">
+              {VIASERRA_MOMENTOS.map(({ id, etapa, titulo, itens }, i) => (
+                <li key={id} className="viaserra-momento" aria-labelledby={`viaserra-momento-${id}`}>
+                  <p className="viaserra-momento-etapa">
+                    <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span> {etapa}
+                  </p>
+                  <h3 id={`viaserra-momento-${id}`}>{titulo}</h3>
+                  <ul>
+                    {itens.map((item) => (
+                      <li key={item.titulo}>
+                        <Check size={18} aria-hidden="true" />
+                        <div>
+                          <strong>{item.titulo}</strong>
+                          <p>{item.texto}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ol>
             {/* Lugar do depoimento: só aparece com autorização por escrito (ver viaserraConteudo.ts). */}
             {VIASERRA_DEPOIMENTO && (
               <figure className="viaserra-prova">
