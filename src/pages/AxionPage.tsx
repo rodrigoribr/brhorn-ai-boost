@@ -12,7 +12,7 @@ const MSG_WHATSAPP = "Olá! Vi o Axion no site da brhorn e quero saber como usá
 
 const AxionPage = () => {
   const { trackWhatsapp } = useContactIntent();
-  usePageTitle("Axion · Pedidos de revendedores pelo WhatsApp · brhorn");
+  usePageTitle("Axion · Automação de WhatsApp para pedidos · brhorn");
 
   return (
     <div className="axion-page min-h-screen bg-t-paper font-sans text-t-ink">
@@ -28,8 +28,8 @@ const AxionPage = () => {
           <div className="axion-wrap axion-hero-grid">
             <div className="axion-hero-copy">
               <p className="axion-label axion-wordmark">Axion</p>
-              <h1 id="axion-title">Pedidos de revendedores <span>pelo WhatsApp.</span></h1>
-              <p>O Axion confere o que chegou na conversa, confirma com o cliente e registra o pedido no painel.</p>
+              <h1 id="axion-title">Automação de WhatsApp <span>para pedidos de revendedores.</span></h1>
+              <p>Os pedidos pelo WhatsApp chegam do jeito que o cliente escreve. O Axion confere a conversa, confirma com o cliente e registra o pedido no painel.</p>
             </div>
             <figure className="axion-hero-figure">
               <img

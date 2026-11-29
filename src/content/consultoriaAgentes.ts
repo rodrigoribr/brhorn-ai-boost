@@ -5,7 +5,7 @@
 // FORMATOS ainda não aparece na home; preço vazio ("") mostra "Valor definido no diagnóstico".
 
 export const ABERTURA = {
-  titulo: ["Agentes de IA", "para o dia a dia do seu negócio."],
+  titulo: ["Agentes de IA para empresas,", "no dia a dia do seu negócio."],
   frase: "O agente executa as tarefas que se repetem, segue as regras da sua operação e encaminha as exceções para quem decide.",
   primeiraConversa: "Conte uma rotina da sua equipe. Na primeira conversa, vemos o que dá para automatizar.",
 };

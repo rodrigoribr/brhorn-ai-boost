@@ -16,7 +16,7 @@ const MSG_WHATSAPP = "Olá! Vim pela página de configuração de agentes da brh
 const ConfiguracaoAgentes = () => {
   const { trackWhatsapp } = useContactIntent();
 
-  usePageTitle("Agente de IA para sua rotina ou equipe · brhorn");
+  usePageTitle("Agente de IA para a rotina da sua empresa · brhorn");
 
   return (
     <div className="agentes-page min-h-screen bg-t-paper font-sans text-t-ink">
@@ -32,10 +32,10 @@ const ConfiguracaoAgentes = () => {
           <div className="agentes-container agentes-hero-grid grid gap-6">
             <div className="agentes-hero-copy">
               <h1 id="agentes-titulo" className="max-w-[16ch] text-[length:var(--text-display-hero)] leading-[1.04]">
-                Agentes de IA <span className="text-t-accent">para a sua rotina.</span>
+                Agente de IA <span className="text-t-accent">para a sua rotina.</span>
               </h1>
               <p className="mt-4 max-w-[37ch] text-lg text-t-muted">
-                Delegue o trabalho repetitivo. A brhorn configura o agente de acordo com a sua rotina e as regras da sua equipe.
+                Delegue o trabalho repetitivo. A brhorn faz a automação com IA de acordo com a sua rotina e as regras da sua equipe.
               </p>
             </div>
             <figure className="agentes-hero-foto">

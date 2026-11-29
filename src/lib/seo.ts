@@ -8,34 +8,34 @@ type SeoRota = { titulo: string; descricao: string; canonical: string };
 
 export const SEO_ROTAS: Record<string, SeoRota> = {
   "/": {
-    titulo: "brhorn — Agentes de IA para empresas",
+    titulo: "IA para empresas: agentes de IA na sua rotina · brhorn",
     descricao:
-      "A brhorn encontra onde um agente de IA economiza tempo na sua empresa. Diagnóstico, projeto, piloto e rotina, com método de engenharia.",
+      "IA para empresas com método de engenharia: a brhorn encontra onde um agente de IA economiza tempo na sua equipe. Diagnóstico, projeto, piloto e rotina.",
     canonical: "/",
   },
   "/configuracao-de-agentes": {
-    titulo: "Agente de IA para sua rotina ou equipe · brhorn",
+    titulo: "Agente de IA para a rotina da sua empresa · brhorn",
     descricao:
-      "Agentes de IA que conferem documentos, organizam tarefas e preparam respostas nas ferramentas que você e sua equipe já usam.",
+      "Agente de IA configurado para a rotina da sua equipe: confere documentos, organiza tarefas e prepara respostas, nas ferramentas que vocês já usam.",
     canonical: "/configuracao-de-agentes",
   },
   "/axion": {
-    titulo: "Axion · Pedidos de revendedores pelo WhatsApp · brhorn",
+    titulo: "Axion · Automação de WhatsApp para pedidos · brhorn",
     descricao:
-      "O Axion recebe pedidos de revendedores pelo WhatsApp, confere o que chegou na conversa, confirma com o cliente e registra o pedido no painel.",
+      "Atendimento automático no WhatsApp para pedidos de revendedores: o Axion confere a conversa, confirma com o cliente e registra o pedido no painel.",
     canonical: "/axion",
   },
   "/viaserra": {
-    titulo: "ViaSerra · reservas e gestão de pousadas · brhorn",
+    titulo: "Sistema para pousada com reservas no celular · ViaSerra",
     descricao:
-      "Sistema de reservas para pousadas: o mesmo quarto não aceita duas reservas nas mesmas datas. Calendário, hóspedes e pagamentos no celular. Teste 14 dias grátis.",
+      "Sistema para pousada: o mesmo quarto não aceita duas reservas nas mesmas datas. Calendário, hóspedes e pagamentos no celular. Teste 14 dias grátis.",
     canonical: "/viaserra",
   },
   // mesma página do /viaserra: o canonical aponta para lá para não duplicar no Google
   "/pousadas": {
-    titulo: "ViaSerra · reservas e gestão de pousadas · brhorn",
+    titulo: "Sistema para pousada com reservas no celular · ViaSerra",
     descricao:
-      "Sistema de reservas para pousadas: o mesmo quarto não aceita duas reservas nas mesmas datas. Calendário, hóspedes e pagamentos no celular. Teste 14 dias grátis.",
+      "Sistema para pousada: o mesmo quarto não aceita duas reservas nas mesmas datas. Calendário, hóspedes e pagamentos no celular. Teste 14 dias grátis.",
     canonical: "/viaserra",
   },
 };

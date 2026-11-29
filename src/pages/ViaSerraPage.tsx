@@ -59,7 +59,7 @@ const ViaSerraPage = () => {
   const ctaTopo = useRef<HTMLDivElement>(null);
   const fecho = useRef<HTMLDivElement>(null);
   const [alvosBarra] = useState(() => [ctaTopo, fecho]);
-  usePageTitle("ViaSerra · reservas e gestão de pousadas · brhorn");
+  usePageTitle("Sistema para pousada com reservas no celular · ViaSerra");
 
   return (
     <div className="viaserra-page min-h-screen bg-t-paper font-sans text-t-ink">
@@ -76,7 +76,7 @@ const ViaSerraPage = () => {
             <div className="viaserra-hero-copy">
               <p className="viaserra-wordmark">ViaSerra</p>
               <h1 id="viaserra-title">
-                O mesmo quarto prometido para duas famílias? <span>Não com o ViaSerra.</span>
+                O mesmo quarto prometido para duas famílias? <span>Não neste sistema para pousada.</span>
               </h1>
               <p>
                 A reserva no caderno, na planilha e no WhatsApp vira um calendário só, no celular de quem atende. E o
@@ -116,7 +116,7 @@ const ViaSerraPage = () => {
         <section id="funcoes" className="viaserra-funcoes" aria-labelledby="viaserra-funcoes-titulo">
           <div className="viaserra-wrap">
             <h2 id="viaserra-funcoes-titulo">Do primeiro “tem quarto?” ao check-out.</h2>
-            <p className="viaserra-funcoes-lead">Tudo o que o ViaSerra já faz hoje, na ordem em que a pousada precisa.</p>
+            <p className="viaserra-funcoes-lead">O sistema de reservas para pousadas, na ordem em que o dia acontece: tudo o que o ViaSerra já faz hoje.</p>
             <ol className="viaserra-momentos">
               {VIASERRA_MOMENTOS.map(({ id, etapa, titulo, itens }, i) => (
                 <li key={id} className="viaserra-momento" aria-labelledby={`viaserra-momento-${id}`}>
