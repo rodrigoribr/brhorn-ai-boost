@@ -1,178 +1,265 @@
-import { useState, type ReactNode } from "react";
-import { ArrowDown, CalendarDays, KeyRound, UsersRound } from "lucide-react";
+// DEV-0068: demonstração interativa do calendário do ViaSerra. O visitante arrasta uma reserva para
+// outro quarto ou dia; se cair em cima de outra reserva no mesmo quarto, volta para o lugar e aparece
+// o mesmo aviso do app ("Já existe reserva ativa neste período", constraint bookings_no_overlap).
+// Teclado e leitor de tela: cada reserva é um botão; com ela selecionada, as setas (ou os botões
+// abaixo do calendário) movem um dia ou um quarto. Tudo é anunciado numa região aria-live.
+// Dados de exemplo, nada de cliente real.
 
-const RESERVA = {
-  hospede: "Marina Costa",
-  quarto: "Quarto 03",
-  chegada: "18 de setembro",
-  saida: "20 de setembro",
-  diarias: "2 noites",
-};
+import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleAlert, CircleCheck, RotateCcw } from "lucide-react";
+import { CLASSE_BOTAO_PRIMARIO } from "@/components/diagnostico/BotaoDiagnostico";
+import { VIASERRA_TESTE_DIAS } from "@/content/viaserraPreco";
+import "@/pages/viaserra-demo.css";
 
-const ETAPAS = [
-  {
-    id: "reserva",
-    aba: "Reserva",
-    titulo: "A recepção registra a reserva.",
-    texto: "A equipe escolhe o quarto, informa as datas e vincula o cadastro da hóspede.",
-  },
-  {
-    id: "rotina",
-    aba: "Calendário",
-    titulo: "A reserva aparece no calendário.",
-    texto: "Veja os quartos livres e ocupados por dia. Se a data ou o quarto mudar, ajuste a reserva no próprio calendário.",
-  },
-  {
-    id: "recepcao",
-    aba: "Recepção",
-    titulo: "A equipe sabe quem chega hoje.",
-    texto: "O painel reúne as próximas chegadas e mostra como está a ocupação da pousada.",
-  },
-] as const;
+const DIAS = ["Sex", "Sáb", "Dom", "Seg", "Ter", "Qua", "Qui"];
+// Uma posição a mais que DIAS: a saída de quem fica até quinta é na sexta seguinte.
+const DIAS_EXTENSO = ["sexta", "sábado", "domingo", "segunda", "terça", "quarta", "quinta", "sexta seguinte"];
+const QUARTOS = ["Q1", "Q2", "Q3", "Q4"];
 
-function Folha({ titulo, detalhe, children }: { titulo: string; detalhe: string; children: ReactNode }) {
-  return (
-    <div className="viaserra-sheet">
-      <div className="viaserra-sheet-header">
-        <strong>{titulo}</strong>
-        <span>{detalhe}</span>
-      </div>
-      <div className="viaserra-sheet-body">{children}</div>
-    </div>
+type Reserva = { id: string; familia: string; quarto: number; inicio: number; noites: number; cor: string };
+
+const INICIAIS: Reserva[] = [
+  { id: "pereira", familia: "Pereira", quarto: 0, inicio: 0, noites: 2, cor: "verde" },
+  { id: "costa", familia: "Costa", quarto: 1, inicio: 1, noites: 3, cor: "azul" },
+  { id: "lima", familia: "Lima", quarto: 2, inicio: 0, noites: 3, cor: "azul" },
+  { id: "alves", familia: "Alves", quarto: 3, inicio: 3, noites: 3, cor: "ambar" },
+];
+
+type Aviso = { tipo: "ok" | "conflito"; texto: string } | null;
+
+function conflitaCom(lista: Reserva[], r: Reserva): Reserva | undefined {
+  return lista.find(
+    (o) => o.id !== r.id && o.quarto === r.quarto && r.inicio < o.inicio + o.noites && o.inicio < r.inicio + r.noites,
   );
 }
 
-function Reserva() {
-  return (
-    <Folha titulo="Ficha da reserva" detalhe="Confirmada">
-      <dl className="viaserra-fields">
-        <div><dt>Hóspede</dt><dd>{RESERVA.hospede}</dd></div>
-        <div><dt>Quarto</dt><dd>{RESERVA.quarto}</dd></div>
-        <div><dt>Entrada</dt><dd>{RESERVA.chegada}</dd></div>
-        <div><dt>Saída</dt><dd>{RESERVA.saida}</dd></div>
-      </dl>
-    </Folha>
+const periodo = (r: Reserva) => `${DIAS_EXTENSO[r.inicio]} a ${DIAS_EXTENSO[r.inicio + r.noites]}`;
+const nomeQuarto = (q: number) => `quarto ${q + 1}`;
+const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+type Arraste = { id: string; dxCelula: number; quarto: number; inicio: number; moveu: boolean; x0: number; y0: number };
+
+export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTeste: () => void }) {
+  const [reservas, setReservas] = useState(INICIAIS);
+  const [selecionada, setSelecionada] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<Aviso>(null);
+  const [arraste, setArraste] = useState<Arraste | null>(null);
+  const grade = useRef<HTMLDivElement>(null);
+
+  /** Tenta pôr a reserva noutro quarto/dia. Conflito: não move e mostra o aviso do app. */
+  const mover = useCallback(
+    (id: string, quarto: number, inicio: number) => {
+      const atual = reservas.find((r) => r.id === id);
+      if (!atual) return;
+      const destino = {
+        ...atual,
+        quarto: limitar(quarto, 0, QUARTOS.length - 1),
+        inicio: limitar(inicio, 0, DIAS.length - atual.noites),
+      };
+      if (destino.quarto === atual.quarto && destino.inicio === atual.inicio) return;
+      const outra = conflitaCom(reservas, destino);
+      if (outra) {
+        setAviso({
+          tipo: "conflito",
+          texto: `Já existe reserva ativa neste período. O ${nomeQuarto(destino.quarto)} está com a família ${outra.familia}; a reserva da família ${atual.familia} continua onde estava.`,
+        });
+        return;
+      }
+      setReservas((lista) => lista.map((r) => (r.id === id ? destino : r)));
+      setAviso({
+        tipo: "ok",
+        texto: `Reserva da família ${atual.familia} no ${nomeQuarto(destino.quarto)}, de ${periodo(destino)}.`,
+      });
+    },
+    [reservas],
   );
-}
 
-const DIAS = [16, 17, 18, 19, 20, 21];
-const QUARTOS = ["Quarto 01", "Quarto 02", RESERVA.quarto, "Quarto 04", "Quarto 05"];
+  /** Célula (quarto, dia) sob o ponteiro, a partir da geometria da grade. */
+  const celulaEm = (x: number, y: number) => {
+    const el = grade.current;
+    if (!el) return null;
+    const corpo = el.querySelector<HTMLElement>("[data-corpo]");
+    if (!corpo) return null;
+    const caixa = corpo.getBoundingClientRect();
+    const largura = caixa.width / DIAS.length;
+    const altura = caixa.height / QUARTOS.length;
+    return {
+      dia: Math.floor((x - caixa.left) / largura),
+      quarto: Math.floor((y - caixa.top) / altura),
+    };
+  };
 
-function Calendario() {
+  const aoPressionar = (e: PointerEvent<HTMLButtonElement>, r: Reserva) => {
+    if (e.button !== 0) return;
+    const cel = celulaEm(e.clientX, e.clientY);
+    if (!cel) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setArraste({ id: r.id, dxCelula: cel.dia - r.inicio, quarto: r.quarto, inicio: r.inicio, moveu: false, x0: e.clientX, y0: e.clientY });
+  };
+
+  const aoMover = (e: PointerEvent<HTMLButtonElement>, r: Reserva) => {
+    if (!arraste || arraste.id !== r.id) return;
+    const cel = celulaEm(e.clientX, e.clientY);
+    if (!cel) return;
+    const moveu = arraste.moveu || Math.hypot(e.clientX - arraste.x0, e.clientY - arraste.y0) > 6;
+    setArraste({
+      ...arraste,
+      moveu,
+      quarto: limitar(cel.quarto, 0, QUARTOS.length - 1),
+      inicio: limitar(cel.dia - arraste.dxCelula, 0, DIAS.length - r.noites),
+    });
+  };
+
+  const aoSoltar = (r: Reserva) => {
+    if (!arraste || arraste.id !== r.id) return;
+    if (arraste.moveu) mover(r.id, arraste.quarto, arraste.inicio);
+    else setSelecionada((s) => (s === r.id ? null : r.id));
+    setArraste(null);
+  };
+
+  const moverSelecionada = (dq: number, dd: number) => {
+    const r = reservas.find((x) => x.id === selecionada);
+    if (r) mover(r.id, r.quarto + dq, r.inicio + dd);
+  };
+
+  const aoTeclar = (e: KeyboardEvent<HTMLButtonElement>, r: Reserva) => {
+    const passos: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    };
+    const passo = passos[e.key];
+    if (!passo) return;
+    e.preventDefault();
+    setSelecionada(r.id);
+    mover(r.id, r.quarto + passo[0], r.inicio + passo[1]);
+  };
+
+  const reiniciar = () => {
+    setReservas(INICIAIS);
+    setSelecionada(null);
+    setAviso(null);
+  };
+
+  const sel = reservas.find((r) => r.id === selecionada);
+  const fantasma = arraste?.moveu ? reservas.find((r) => r.id === arraste.id) : undefined;
+  const fantasmaConflita = fantasma && conflitaCom(reservas, { ...fantasma, quarto: arraste!.quarto, inicio: arraste!.inicio });
+
   return (
-    <Folha titulo="Calendário de reservas" detalhe="Setembro">
-      <table className="viaserra-calendar" aria-label="Ocupação de 16 a 21 de setembro">
-        <thead>
-          <tr>
-            <th scope="col">Quartos</th>
-            {DIAS.map(dia => <th key={dia} scope="col" data-hoje={dia === 18}>{dia}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {QUARTOS.map((quarto, indice) => (
-            <tr key={quarto}>
-              <th scope="row">{quarto}</th>
-              {DIAS.map(dia => {
-                if (quarto === RESERVA.quarto && dia === 18) {
-                  return <td key={dia} colSpan={2} className="viaserra-booking">Marina<span className="sr-only">, reserva confirmada de 18 a 20 de setembro</span></td>;
-                }
-                if (quarto === RESERVA.quarto && dia === 19) return null;
-                const ocupado = indice === 0 && dia < 20;
-                return <td key={dia} data-ocupado={ocupado}><span className="sr-only">{ocupado ? "Ocupado" : "Livre"}</span></td>;
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Folha>
-  );
-}
+    <section id="demonstracao" className="viaserra-demo" aria-labelledby="viaserra-demo-titulo">
+      <div className="viaserra-wrap viaserra-demo-grid">
+        <div className="viaserra-demo-texto">
+          <h2 id="viaserra-demo-titulo">Tente prometer o mesmo quarto duas vezes.</h2>
+          <p>
+            Arraste uma reserva para outro dia ou quarto. Ponha a família Lima em cima da família Costa e veja o que o
+            ViaSerra faz.
+          </p>
+          <p className="viaserra-demo-teclado">
+            Pelo teclado: escolha uma reserva com Tab e mova com as setas.
+          </p>
+        </div>
 
-const PAINEL = [
-  { id: "chegadas", titulo: "Chegadas", icone: KeyRound },
-  { id: "ocupacao", titulo: "Ocupação", icone: UsersRound },
-] as const;
-
-function Painel() {
-  const [selecionada, selecionar] = useState<(typeof PAINEL)[number]["id"]>("chegadas");
-  const [previa, mostrarPrevia] = useState<typeof selecionada | null>(null);
-  const ativa = previa ?? selecionada;
-
-  return (
-    <Folha titulo="Painel da recepção" detalhe="18 de setembro">
-      <div className="viaserra-controls" role="group" aria-label="Explorar o painel da recepção">
-        {PAINEL.map(({ id, titulo, icone: Icone }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={selecionada === id}
-            aria-controls="viaserra-panel-content"
-            data-ativa={ativa === id}
-            onPointerEnter={evento => {
-              if (evento.pointerType === "mouse") mostrarPrevia(id);
-            }}
-            onPointerLeave={() => mostrarPrevia(null)}
-            onClick={() => {
-              selecionar(id);
-              mostrarPrevia(null);
-            }}
-          >
-            <Icone size={16} aria-hidden="true" /> {titulo}
-          </button>
-        ))}
-      </div>
-      <div id="viaserra-panel-content" className="viaserra-panel-content" role="region" aria-label="Detalhes da recepção">
-        {ativa === "chegadas" ? (
-          <div className="viaserra-arrival">
-            <CalendarDays size={19} aria-hidden="true" />
-            <div><strong>{RESERVA.hospede}</strong><span>{RESERVA.quarto} · {RESERVA.diarias}</span></div>
-            <span>Check-in hoje</span>
+        <div className="viaserra-demo-app">
+          <div className="viaserra-demo-barra">
+            <strong>Reservas</strong>
+            <span>Dados de exemplo</span>
           </div>
-        ) : (
-          <div className="viaserra-occupation">
-            <p><strong>2 de 5 quartos</strong> ocupados na noite de 18/09</p>
-            <div aria-hidden="true">
-              {QUARTOS.map((quarto, indice) => <span key={quarto} data-ocupado={indice < 2} />)}
+          <div
+            ref={grade}
+            className="viaserra-demo-cal"
+            role="group"
+            aria-label="Calendário de exemplo: 4 quartos, de sexta a quinta"
+            style={{ ["--dias" as string]: DIAS.length, ["--quartos" as string]: QUARTOS.length }}
+          >
+            <span className="viaserra-demo-canto" aria-hidden="true" />
+            {DIAS.map((d) => (
+              <span key={d} className="viaserra-demo-dia" aria-hidden="true">{d}</span>
+            ))}
+            {QUARTOS.map((q, i) => (
+              <span key={q} className="viaserra-demo-quarto" style={{ gridRow: i + 2 }} aria-hidden="true">{q}</span>
+            ))}
+            <div className="viaserra-demo-corpo" data-corpo>
+              {QUARTOS.map((q, qi) =>
+                DIAS.map((d, di) => (
+                  <span key={`${q}-${d}`} className="viaserra-demo-celula" style={{ gridRow: qi + 1, gridColumn: di + 1 }} />
+                )),
+              )}
+              {fantasma && arraste && (
+                <span
+                  className="viaserra-demo-fantasma"
+                  data-conflito={Boolean(fantasmaConflita)}
+                  style={{ gridRow: arraste.quarto + 1, gridColumn: `${arraste.inicio + 1} / span ${fantasma.noites}` }}
+                  aria-hidden="true"
+                />
+              )}
+              {reservas.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className="viaserra-demo-reserva"
+                  data-cor={r.cor}
+                  data-selecionada={selecionada === r.id}
+                  data-arrastando={arraste?.id === r.id && arraste.moveu}
+                  aria-pressed={selecionada === r.id}
+                  aria-label={`Família ${r.familia}, ${nomeQuarto(r.quarto)}, de ${periodo(r)}`}
+                  style={{ gridRow: r.quarto + 1, gridColumn: `${r.inicio + 1} / span ${r.noites}` }}
+                  onPointerDown={(e) => aoPressionar(e, r)}
+                  onPointerMove={(e) => aoMover(e, r)}
+                  onPointerUp={() => aoSoltar(r)}
+                  onPointerCancel={() => setArraste(null)}
+                  onKeyDown={(e) => aoTeclar(e, r)}
+                  onClick={(e) => {
+                    // Clique pelo teclado (Enter/Espaço) seleciona; o do ponteiro já foi tratado no pointerup.
+                    if (e.detail === 0) setSelecionada((s) => (s === r.id ? null : r.id));
+                  }}
+                >
+                  {r.familia}
+                </button>
+              ))}
             </div>
           </div>
-        )}
-      </div>
-    </Folha>
-  );
-}
 
-const CENAS = [Reserva, Calendario, Painel];
+          <div className="viaserra-demo-aviso" role="status" aria-live="polite">
+            {aviso && (
+              <p data-tipo={aviso.tipo}>
+                {aviso.tipo === "conflito" ? (
+                  <CircleAlert size={18} aria-hidden="true" />
+                ) : (
+                  <CircleCheck size={18} aria-hidden="true" />
+                )}
+                <span>{aviso.texto}</span>
+              </p>
+            )}
+          </div>
 
-export function ViaSerraDemo() {
-  return (
-    <section id="modulos" className="viaserra-flow" aria-labelledby="viaserra-flow-title">
-      <div className="viaserra-wrap">
-        <header className="viaserra-flow-heading">
-          <h2 id="viaserra-flow-title">Da reserva à chegada.</h2>
-          <span>Exemplo ilustrativo</span>
-        </header>
-        <div className="viaserra-folders">
-          {ETAPAS.map(({ id, aba, titulo, texto }, indice) => {
-            const Cena = CENAS[indice];
-            const proxima = ETAPAS[indice + 1];
-            return (
-              <article key={id} id={id} className="viaserra-folder" aria-labelledby={`viaserra-${id}-titulo`}>
-                <div className="viaserra-folder-tab">{aba}</div>
-                <div className="viaserra-folder-body">
-                  <div>
-                    <h3 id={`viaserra-${id}-titulo`}>{titulo}</h3>
-                    <p>{texto}</p>
-                    {proxima && (
-                      <a className="viaserra-next" href={`#${proxima.id}`} aria-label={`Próxima etapa: ${proxima.aba}`}>
-                        <ArrowDown size={18} aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                  <div className="viaserra-folder-visual"><Cena /></div>
-                </div>
-              </article>
-            );
-          })}
+          <div className="viaserra-demo-controles" role="group" aria-label="Mover a reserva selecionada">
+            <span>{sel ? `Família ${sel.familia}:` : "Escolha uma reserva para mover com os botões."}</span>
+            <div>
+              <button type="button" onClick={() => moverSelecionada(0, -1)} disabled={!sel} aria-label="Um dia antes">
+                <ArrowLeft size={18} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => moverSelecionada(0, 1)} disabled={!sel} aria-label="Um dia depois">
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => moverSelecionada(-1, 0)} disabled={!sel} aria-label="Quarto de cima">
+                <ArrowUp size={18} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => moverSelecionada(1, 0)} disabled={!sel} aria-label="Quarto de baixo">
+                <ArrowDown size={18} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={reiniciar} aria-label="Recomeçar a demonstração">
+                <RotateCcw size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="viaserra-cta viaserra-demo-cta">
+          <a href={hrefTeste} onClick={onTeste} className={`${CLASSE_BOTAO_PRIMARIO} gap-2`}>
+            Testar {VIASERRA_TESTE_DIAS} dias grátis <ArrowRight size={18} aria-hidden="true" />
+          </a>
+          <p>Com as reservas da sua pousada, sem cartão.</p>
         </div>
       </div>
     </section>

@@ -1,0 +1,162 @@
+/* DEV-0068: demonstração interativa do calendário (ViaSerraDemo.tsx). */
+
+.viaserra-demo {
+  padding-block: clamp(3rem, 7vw, 6rem);
+  border-block: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+
+.viaserra-demo-grid { display: grid; gap: 1.5rem; }
+.viaserra-demo-texto h2 { max-width: 18ch; font-size: var(--text-section); }
+.viaserra-demo-texto p { max-width: 42ch; margin-top: .75rem; }
+.viaserra-demo-texto .viaserra-demo-teclado { color: var(--color-muted); font: 400 .875rem/1.4 var(--font-outlier); }
+
+.viaserra-demo-app {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: .75rem;
+  background: var(--via-white);
+  box-shadow: 0 16px 32px -18px #161a3a65;
+}
+
+.viaserra-demo-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.viaserra-demo-barra span { color: var(--color-muted); font: 400 .75rem/1rem var(--font-outlier); }
+
+.viaserra-demo-cal {
+  display: grid;
+  grid-template-columns: 2.5rem repeat(var(--dias), minmax(0, 1fr));
+  grid-template-rows: 2rem repeat(var(--quartos), 3rem);
+  gap: 0;
+  padding: .5rem .75rem .75rem .5rem;
+  font-size: .75rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viaserra-demo-canto { grid-area: 1 / 1; }
+.viaserra-demo-dia { grid-row: 1; display: grid; place-items: center; color: var(--color-muted); font-weight: 500; }
+.viaserra-demo-quarto { grid-column: 1; display: grid; align-items: center; font-weight: 600; }
+
+.viaserra-demo-corpo {
+  grid-area: 2 / 2 / span var(--quartos) / span var(--dias);
+  display: grid;
+  grid-template-columns: repeat(var(--dias), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--quartos), 3rem);
+}
+
+.viaserra-demo-celula { border-top: 1px solid var(--color-rule); }
+.viaserra-demo-celula:nth-child(-n + 7) { border-top-color: transparent; }
+
+.viaserra-demo-reserva, .viaserra-demo-fantasma {
+  z-index: 1;
+  align-self: center;
+  height: 2.5rem;
+  margin-inline: 2px;
+  border-radius: .5rem;
+}
+
+.viaserra-demo-reserva {
+  overflow: hidden;
+  padding-inline: .5rem;
+  border: 2px solid transparent;
+  background: var(--via-green);
+  color: white;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 200ms var(--via-ease), opacity 200ms var(--via-ease);
+}
+
+.viaserra-demo-reserva[data-cor="azul"] { background: #3c6e8f; }
+.viaserra-demo-reserva[data-cor="ambar"] { background: #8a5a1c; }
+.viaserra-demo-reserva:hover { transform: translateY(-1px); }
+.viaserra-demo-reserva:active { cursor: grabbing; }
+.viaserra-demo-reserva[data-selecionada="true"] { border-color: var(--color-ink); box-shadow: 0 0 0 2px var(--via-white) inset; }
+.viaserra-demo-reserva[data-arrastando="true"] { opacity: .45; }
+.viaserra-demo-reserva:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.viaserra-demo-fantasma {
+  z-index: 2;
+  border: 2px dashed var(--via-green);
+  background: color-mix(in srgb, var(--via-green-soft) 70%, transparent);
+  pointer-events: none;
+}
+
+.viaserra-demo-fantasma[data-conflito="true"] { border-color: #b42318; background: #fde8e6cc; }
+
+.viaserra-demo-aviso { min-height: 4.5rem; padding: 0 .75rem .75rem; }
+
+.viaserra-demo-aviso p {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: .75rem;
+  border: 1px solid var(--via-green-soft);
+  border-radius: .5rem;
+  background: #f1f7f1;
+  color: var(--via-green-dark);
+  font-size: .875rem;
+  line-height: 1.25rem;
+}
+
+.viaserra-demo-aviso p[data-tipo="conflito"] { border-color: #f4c7c3; background: #fdf0ee; color: #8f1d13; }
+.viaserra-demo-aviso svg { flex-shrink: 0; margin-top: 1px; }
+
+.viaserra-demo-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  padding: .75rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.viaserra-demo-controles > span { color: var(--color-muted); font-size: .875rem; }
+.viaserra-demo-controles > div { display: flex; gap: .5rem; }
+
+.viaserra-demo-controles button {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--color-rule);
+  border-radius: .5rem;
+  background: var(--via-white);
+  transition: background-color 200ms var(--via-ease);
+}
+
+.viaserra-demo-controles button:hover:not(:disabled) { background: var(--via-green-soft); }
+.viaserra-demo-controles button:active:not(:disabled) { transform: translateY(1px); }
+.viaserra-demo-controles button:disabled { opacity: .4; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .viaserra-demo-reserva { transition: none; }
+  .viaserra-demo-reserva:hover { transform: none; }
+}
+
+@media (min-width: 960px) {
+  .viaserra-demo-grid {
+    grid-template: "texto app" auto "cta app" 1fr / minmax(0, 4fr) minmax(0, 6fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .viaserra-demo-texto { grid-area: texto; }
+  .viaserra-demo-app { grid-area: app; }
+  .viaserra-demo-cta { grid-area: cta; }
+  .viaserra-demo-cal { grid-template-rows: 2rem repeat(var(--quartos), 3.5rem); font-size: .875rem; }
+  .viaserra-demo-corpo { grid-template-rows: repeat(var(--quartos), 3.5rem); }
+}

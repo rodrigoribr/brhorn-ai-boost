@@ -1,18 +1,46 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  History,
+  KeyRound,
+  LayoutDashboard,
+  ListOrdered,
+  Move,
+  Plus,
+  ShieldCheck,
+  Smartphone,
+  UsersRound,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { ViaSerraDemo } from "@/components/produto/ViaSerraDemo";
 import Footer, { FechoCarta } from "@/components/Footer";
 import { useAvisoAberto } from "@/components/AvisoCookies";
 import { CLASSE_LINK_TEXTO } from "@/components/home/classes";
 import { CLASSE_BOTAO_PRIMARIO } from "@/components/diagnostico/BotaoDiagnostico";
+import { type IconeFuncao, VIASERRA_DEPOIMENTO, VIASERRA_FUNCOES, VIASERRA_PERGUNTAS, VIASERRA_PROVA } from "@/content/viaserraConteudo";
 import { VIASERRA_CONDICOES, VIASERRA_NOTA_CTA, VIASERRA_PLANOS, VIASERRA_TESTE_DIAS } from "@/content/viaserraPreco";
 import { useContactIntent } from "@/hooks/use-contact-intent";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { whatsappLink } from "@/lib/contato";
 import { type BotaoTeste, linkTesteViaSerra, origemDaChegada } from "@/lib/viaserraTeste";
+import { VideoTopo } from "./ViaSerraVideoTopo";
 import "./viaserra.css";
+
+const ICONES: Record<IconeFuncao, LucideIcon> = {
+  conflito: ShieldCheck,
+  arrastar: Move,
+  painel: LayoutDashboard,
+  status: KeyRound,
+  historico: History,
+  celular: Smartphone,
+  pagamento: Wallet,
+  grupo: UsersRound,
+  ordem: ListOrdered,
+};
 
 const MSG_WHATSAPP = "Olá! Vi o ViaSerra no site da brhorn e quero conversar sobre a gestão da minha pousada.";
 
@@ -73,20 +101,15 @@ const ViaSerraPage = () => {
           <div className="viaserra-wrap viaserra-hero-grid">
             <div className="viaserra-hero-copy">
               <p className="viaserra-wordmark">ViaSerra</p>
-              <h1 id="viaserra-title">As reservas da pousada <span>em um calendário.</span></h1>
-              <p>Controle quartos, hóspedes e chegadas pelo computador da recepção ou pelo celular.</p>
+              <h1 id="viaserra-title">
+                O mesmo quarto prometido para duas famílias? <span>Não com o ViaSerra.</span>
+              </h1>
+              <p>
+                A reserva no caderno, na planilha e no WhatsApp vira um calendário só, no celular de quem atende. E o
+                mesmo quarto não aceita duas reservas nas mesmas datas.
+              </p>
             </div>
-            <figure className="viaserra-hero-image">
-              <img
-                src="/projetos/viaserra/chaveiro-da-recepcao.webp"
-                srcSet="/projetos/viaserra/chaveiro-da-recepcao-640.webp 640w, /projetos/viaserra/chaveiro-da-recepcao.webp 1200w"
-                sizes="(min-width: 1400px) 720px, (min-width: 960px) 54vw, 100vw"
-                width={1200}
-                height={800}
-                alt="Chaves de quartos com plaquinhas numeradas penduradas num chaveiro de madeira na recepção."
-                fetchPriority="high"
-              />
-            </figure>
+            <VideoTopo />
             <div className="viaserra-hero-actions" ref={ctaTopo}>
               <div className="viaserra-cta">
                 <a
@@ -98,6 +121,8 @@ const ViaSerraPage = () => {
                 </a>
                 <p>{VIASERRA_NOTA_CTA}</p>
               </div>
+            </div>
+            <div className="viaserra-hero-extra">
               <a
                 href={whatsappLink(MSG_WHATSAPP)}
                 target="_blank"
@@ -107,11 +132,40 @@ const ViaSerraPage = () => {
               >
                 Conversar sobre o ViaSerra
               </a>
+              <p className="viaserra-prova-curta">{VIASERRA_PROVA}</p>
             </div>
           </div>
         </section>
 
-        <ViaSerraDemo />
+        <ViaSerraDemo hrefTeste={linkTeste("demo")} onTeste={() => trackTesteViaSerra("viaserra_demo")} />
+
+        <section id="funcoes" className="viaserra-funcoes" aria-labelledby="viaserra-funcoes-titulo">
+          <div className="viaserra-wrap">
+            <h2 id="viaserra-funcoes-titulo">O que o ViaSerra faz hoje</h2>
+            <ul>
+              {VIASERRA_FUNCOES.map(({ icone, titulo, texto }) => {
+                const Icone = ICONES[icone];
+                return (
+                  <li key={titulo}>
+                    <Icone size={22} aria-hidden="true" />
+                    <h3>{titulo}</h3>
+                    <p>{texto}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            {/* Lugar do depoimento: só aparece com autorização por escrito (ver viaserraConteudo.ts). */}
+            {VIASERRA_DEPOIMENTO && (
+              <figure className="viaserra-prova">
+                <blockquote>{VIASERRA_DEPOIMENTO.texto}</blockquote>
+                <figcaption>
+                  {VIASERRA_DEPOIMENTO.autor}
+                  {VIASERRA_DEPOIMENTO.pousada && `, ${VIASERRA_DEPOIMENTO.pousada}`}
+                </figcaption>
+              </figure>
+            )}
+          </div>
+        </section>
 
         <section id="preco" className="viaserra-preco" aria-labelledby="viaserra-preco-titulo">
           <div className="viaserra-wrap viaserra-preco-grid">
@@ -144,12 +198,22 @@ const ViaSerraPage = () => {
           </div>
         </section>
 
-        <div className="viaserra-wrap">
-          <details id="privacidade" className="viaserra-privacy">
-            <summary>Como o ViaSerra protege os dados dos hóspedes?</summary>
-            <p>O acesso é por login, com verificação em duas etapas disponível. A pousada pode exportar os dados da sua conta ou solicitar a exclusão.</p>
-          </details>
-        </div>
+        <section id="perguntas" className="viaserra-faq" aria-labelledby="viaserra-faq-titulo">
+          <div className="viaserra-wrap viaserra-faq-grid">
+            <h2 id="viaserra-faq-titulo">Perguntas frequentes</h2>
+            <div>
+              {VIASERRA_PERGUNTAS.map(({ id, pergunta, resposta }) => (
+                <details key={id} id={id} name="viaserra-faq">
+                  <summary>
+                    {pergunta}
+                    <Plus size={20} aria-hidden="true" />
+                  </summary>
+                  <p>{resposta}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
       <Footer>
         <div ref={fecho} className="viaserra-fecho">

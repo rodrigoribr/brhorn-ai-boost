@@ -28,14 +28,14 @@ export const SEO_ROTAS: Record<string, SeoRota> = {
   "/viaserra": {
     titulo: "ViaSerra · reservas e gestão de pousadas · brhorn",
     descricao:
-      "Sistema de reservas para pousadas: quartos, hóspedes e chegadas em um calendário, no computador da recepção ou no celular.",
+      "Sistema de reservas para pousadas: o mesmo quarto não aceita duas reservas nas mesmas datas. Calendário, hóspedes e pagamentos no celular. Teste 14 dias grátis.",
     canonical: "/viaserra",
   },
   // mesma página do /viaserra: o canonical aponta para lá para não duplicar no Google
   "/pousadas": {
     titulo: "ViaSerra · reservas e gestão de pousadas · brhorn",
     descricao:
-      "Sistema de reservas para pousadas: quartos, hóspedes e chegadas em um calendário, no computador da recepção ou no celular.",
+      "Sistema de reservas para pousadas: o mesmo quarto não aceita duas reservas nas mesmas datas. Calendário, hóspedes e pagamentos no celular. Teste 14 dias grátis.",
     canonical: "/viaserra",
   },
 };
