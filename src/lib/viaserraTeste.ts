@@ -8,7 +8,7 @@ export const APP_VIASERRA = "https://viaserra.brhorn.com/#/login";
 const CHAVES = ["utm_source", "utm_medium", "utm_campaign", "ref"] as const;
 const CHAVE_STORAGE = "brhorn-origem-viaserra";
 
-export type BotaoTeste = "hero" | "preco" | "final" | "barra" | "demo";
+export type BotaoTeste = "hero" | "preco" | "final" | "barra" | "demo" | "cabecalho";
 
 function limpar(valor: string | null): string | null {
   if (!valor) return null;

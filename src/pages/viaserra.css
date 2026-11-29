@@ -22,11 +22,30 @@
 
 .viaserra-hero-grid { display: grid; gap: 1.5rem; }
 
+/* A marca do produto: o ícone de montanha do app num quadrado verde, com o nome em Jost. */
 .viaserra-wordmark {
-  margin-bottom: .75rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: 1rem;
   color: var(--via-green);
-  font: 600 1rem/1.5 var(--font-outlier);
+  font: 600 1.25rem/1.75rem var(--font-display);
+  letter-spacing: -.01em;
 }
+
+.viaserra-wordmark span {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: .5rem;
+  background: var(--via-green);
+  color: var(--via-white);
+}
+
+/* Botão "Testar grátis" do cabeçalho (só a partir do tablet; no celular quem faz isso é a barra). */
+.viaserra-page .viaserra-topo-cta { background: var(--via-green); }
+.viaserra-page .viaserra-topo-cta:hover { background: var(--via-green-dark); }
 
 .viaserra-hero h1 {
   max-width: 17ch;
@@ -51,8 +70,8 @@
   min-width: 0;
   overflow: hidden;
   border-radius: 1rem;
-  background: #1b2350;
-  box-shadow: 0 24px 48px -28px #161a3a99;
+  background: #18214a; /* o mesmo fundo do vídeo, para o quadro não aparecer enquanto carrega */
+  box-shadow: 0 20px 40px -32px #161a3a80;
 }
 
 .viaserra-hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 540 / 676; }
@@ -74,7 +93,8 @@
 .viaserra-hero-video button:hover { background: #fff; }
 .viaserra-hero-video button:active { transform: scale(.96); }
 
-.viaserra-prova-curta { flex-basis: 100%; color: var(--color-muted); font: 400 .875rem/1.25rem var(--font-outlier); }
+.viaserra-prova-curta { display: flex; flex-basis: 100%; align-items: center; gap: .5rem; color: var(--color-ink); font-weight: 500; }
+.viaserra-prova-curta svg { flex-shrink: 0; color: var(--via-green); }
 
 .viaserra-hero-actions, .viaserra-hero-extra { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.5rem; }
 .viaserra-hero-extra > a { min-height: 3rem; }
@@ -92,17 +112,18 @@
 .viaserra-cta > a { background: var(--via-green); }
 .viaserra-cta > a:hover { background: var(--via-green-dark); }
 .viaserra-cta > p { color: var(--color-muted); font: 400 .875rem/1.4 var(--font-outlier); }
-.viaserra-fecho a[href*="viaserra.brhorn.com"] { background: var(--via-green); }
-.viaserra-fecho a[href*="viaserra.brhorn.com"]:hover { background: var(--via-green-dark); }
 
 /* DEV-0066: bloco de preço. */
 .viaserra-preco { padding-block: clamp(3rem, 7vw, 6rem); }
 .viaserra-preco-grid { display: grid; gap: 2rem; }
-.viaserra-preco h2 { font-size: var(--text-section); }
+.viaserra-preco h2 { max-width: 14ch; font-size: var(--text-section); }
 
-.viaserra-condicoes { display: grid; gap: .5rem; margin-top: 1rem; }
-.viaserra-condicoes li { display: flex; align-items: center; gap: .5rem; }
-.viaserra-condicoes svg { flex-shrink: 0; color: var(--via-green); }
+.viaserra-condicoes { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.viaserra-condicoes li { display: flex; align-items: flex-start; gap: .5rem; }
+.viaserra-condicoes svg { flex-shrink: 0; margin-top: 3px; color: var(--via-green); }
+
+.viaserra-preco-escolha { display: grid; gap: 1.5rem; }
+.viaserra-preco-cta > p { max-width: 44ch; }
 
 .viaserra-planos { display: grid; gap: 1rem; }
 
@@ -115,7 +136,9 @@
   background: var(--via-white);
 }
 
-.viaserra-planos span { color: var(--via-green); font: 500 .875rem/1.4 var(--font-outlier); }
+.viaserra-planos li[data-destaque="true"] { border-color: var(--via-green); box-shadow: inset 0 0 0 1px var(--via-green); }
+.viaserra-planos span { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; color: var(--via-green); font: 500 .875rem/1.4 var(--font-outlier); }
+.viaserra-planos em { padding: .125rem .5rem; border-radius: 999px; background: var(--via-green-soft); color: var(--via-green-dark); font: 500 .75rem/1rem var(--font-body); font-style: normal; }
 .viaserra-planos p { color: var(--color-muted); }
 .viaserra-planos strong { color: var(--color-ink); font: 500 2.25rem/1.1 var(--font-display); }
 .viaserra-planos small { color: var(--color-muted); font-size: .875rem; }
@@ -165,23 +188,13 @@
   background: var(--via-cartao);
 }
 
-.viaserra-momento:nth-child(2) { --via-cartao: var(--via-green-soft); --via-borda: #9eb6a2; }
-
-.viaserra-momento:nth-child(3) {
-  --via-cartao: var(--via-green);
-  --via-borda: var(--via-green);
-  --via-texto-2: #dceadd;
-  color: white;
-}
 
 .viaserra-momento-etapa { display: flex; align-items: center; gap: .5rem; color: var(--via-texto-2); font: 500 .75rem/1rem var(--font-outlier); text-transform: uppercase; letter-spacing: .04em; }
 .viaserra-momento-etapa span { display: inline-grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid currentColor; border-radius: 50%; }
 .viaserra-momento h3 { max-width: 16ch; font: 500 1.5rem/2rem var(--font-display); }
 .viaserra-momento ul { display: grid; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--via-borda); }
-.viaserra-momento:nth-child(3) ul { border-top-color: #ffffff40; }
 .viaserra-momento ul li { display: grid; grid-template-columns: auto 1fr; gap: .75rem; }
 .viaserra-momento ul svg { margin-top: 3px; color: var(--via-green); }
-.viaserra-momento:nth-child(3) ul svg { color: #b9d8bd; }
 .viaserra-momento strong { display: block; font-weight: 600; }
 .viaserra-momento ul p { margin-top: .25rem; color: var(--via-texto-2); font-size: .875rem; line-height: 1.25rem; }
 
@@ -215,13 +228,28 @@
 
 body:has(.viaserra-page) [data-origem="botao_fixo"] { display: none; }
 
+/* Fecho próprio do ViaSerra: o verde do produto, a promessa do topo e o botão no tamanho dos outros. */
+.viaserra-fecho { padding-block: clamp(3rem, 8vw, 6rem); background: var(--via-green); color: var(--via-white); }
+.viaserra-fecho h2 { max-width: 20ch; font-size: var(--text-section); }
+.viaserra-fecho p { max-width: 48ch; margin-top: 1rem; color: var(--via-green-soft); font-size: 1.125rem; line-height: 1.75rem; }
+.viaserra-fecho-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem; }
+
+@media (min-width: 960px) {
+  .viaserra-fecho-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: 3rem; }
+  .viaserra-fecho-acoes { flex-direction: column; align-items: flex-start; margin-top: 0; }
+}
+.viaserra-fecho-acoes > a:first-child { background: var(--via-white); color: var(--via-green-dark); }
+.viaserra-fecho-acoes > a:first-child:hover { background: var(--via-green-soft); }
+.viaserra-fecho-acoes > a:last-child { display: inline-flex; min-height: 44px; align-items: center; color: var(--via-white); text-decoration: underline; text-underline-offset: 4px; }
+.viaserra-fecho-acoes > a:last-child:hover { text-decoration-thickness: 2px; }
+.viaserra-fecho :where(a):focus-visible { outline-color: var(--via-white); }
+
 @media (min-width: 768px) {
   .viaserra-planos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 960px) {
   .viaserra-preco-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); align-items: start; column-gap: 2rem; }
-  .viaserra-preco-grid > .viaserra-cta { grid-column: 2; }
 }
 
 @media (min-width: 960px) {

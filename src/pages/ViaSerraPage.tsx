@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, Check, Plus } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, MountainSnow, Plus } from "lucide-react";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { ViaSerraDemo } from "@/components/produto/ViaSerraDemo";
-import Footer, { FechoCarta } from "@/components/Footer";
+import Footer from "@/components/Footer";
 import { useAvisoAberto } from "@/components/AvisoCookies";
 import { CLASSE_LINK_TEXTO } from "@/components/home/classes";
 import { CLASSE_BOTAO_PRIMARIO } from "@/components/diagnostico/BotaoDiagnostico";
 import { VIASERRA_DEPOIMENTO, VIASERRA_MOMENTOS, VIASERRA_PERGUNTAS, VIASERRA_PROVA } from "@/content/viaserraConteudo";
-import { VIASERRA_CONDICOES, VIASERRA_NOTA_CTA, VIASERRA_PLANOS, VIASERRA_TESTE_DIAS } from "@/content/viaserraPreco";
+import {
+  VIASERRA_CONDICOES,
+  VIASERRA_NOTA_CTA,
+  VIASERRA_NOTA_PRECO,
+  VIASERRA_PLANOS,
+  VIASERRA_PRECO_TITULO,
+  VIASERRA_TESTE_DIAS,
+} from "@/content/viaserraPreco";
 import { useContactIntent } from "@/hooks/use-contact-intent";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { whatsappLink } from "@/lib/contato";
@@ -57,8 +64,11 @@ const ViaSerraPage = () => {
   const { trackWhatsapp, trackTesteViaSerra } = useContactIntent();
   const linkTeste = useLinksTeste();
   const ctaTopo = useRef<HTMLDivElement>(null);
-  const fecho = useRef<HTMLDivElement>(null);
-  const [alvosBarra] = useState(() => [ctaTopo, fecho]);
+  const fecho = useRef<HTMLElement>(null);
+  const demo = useRef<HTMLElement>(null);
+  const ctaPreco = useRef<HTMLDivElement>(null);
+  // A barra some quando outro "Testar" está na tela (topo, preço, fecho) e na demonstração, onde cobriria os controles.
+  const [alvosBarra] = useState(() => [ctaTopo, demo, ctaPreco, fecho]);
   usePageTitle("Sistema para pousada com reservas no celular · ViaSerra");
 
   return (
@@ -69,18 +79,31 @@ const ViaSerraPage = () => {
       >
         Pular para o conteúdo
       </a>
-      <SiteHeader />
+      <SiteHeader
+        acao={
+          <a
+            href={linkTeste("cabecalho")}
+            onClick={() => trackTesteViaSerra("viaserra_cabecalho")}
+            className={`${CLASSE_BOTAO_PRIMARIO} viaserra-topo-cta hidden md:inline-flex`}
+          >
+            Testar grátis
+          </a>
+        }
+      />
       <main id="conteudo-viaserra" tabIndex={-1}>
         <section className="viaserra-hero" aria-labelledby="viaserra-title">
           <div className="viaserra-wrap viaserra-hero-grid">
             <div className="viaserra-hero-copy">
-              <p className="viaserra-wordmark">ViaSerra</p>
+              <p className="viaserra-wordmark">
+                <span aria-hidden="true"><MountainSnow size={18} /></span>
+                ViaSerra
+              </p>
               <h1 id="viaserra-title">
-                O mesmo quarto prometido para duas famílias? <span>Não neste sistema para pousada.</span>
+                O mesmo quarto prometido para duas famílias? <span>Não com o ViaSerra.</span>
               </h1>
               <p>
-                A reserva no caderno, na planilha e no WhatsApp vira um calendário só, no celular de quem atende. E o
-                mesmo quarto não aceita duas reservas nas mesmas datas.
+                O sistema para pousada que junta a reserva do caderno, da planilha e do WhatsApp num calendário só, no
+                celular de quem atende. E o mesmo quarto não aceita duas reservas nas mesmas datas.
               </p>
             </div>
             <VideoTopo />
@@ -95,6 +118,10 @@ const ViaSerraPage = () => {
                 </a>
                 <p>{VIASERRA_NOTA_CTA}</p>
               </div>
+              <p className="viaserra-prova-curta">
+                <BadgeCheck size={18} aria-hidden="true" />
+                {VIASERRA_PROVA}
+              </p>
             </div>
             <div className="viaserra-hero-extra">
               <a
@@ -104,19 +131,18 @@ const ViaSerraPage = () => {
                 onClick={() => trackWhatsapp("viaserra_hero_whatsapp")}
                 className={`${CLASSE_LINK_TEXTO} min-h-11`}
               >
-                Conversar sobre o ViaSerra
+                Conversar no WhatsApp
               </a>
-              <p className="viaserra-prova-curta">{VIASERRA_PROVA}</p>
             </div>
           </div>
         </section>
 
-        <ViaSerraDemo hrefTeste={linkTeste("demo")} onTeste={() => trackTesteViaSerra("viaserra_demo")} />
+        <ViaSerraDemo ref={demo} hrefTeste={linkTeste("demo")} onTeste={() => trackTesteViaSerra("viaserra_demo")} />
 
         <section id="funcoes" className="viaserra-funcoes" aria-labelledby="viaserra-funcoes-titulo">
           <div className="viaserra-wrap">
             <h2 id="viaserra-funcoes-titulo">Do primeiro “tem quarto?” ao check-out.</h2>
-            <p className="viaserra-funcoes-lead">O sistema de reservas para pousadas, na ordem em que o dia acontece: tudo o que o ViaSerra já faz hoje.</p>
+            <p className="viaserra-funcoes-lead">Tudo o que o ViaSerra já faz hoje, na ordem em que o dia da pousada acontece.</p>
             <ol className="viaserra-momentos">
               {VIASERRA_MOMENTOS.map(({ id, etapa, titulo, itens }, i) => (
                 <li key={id} className="viaserra-momento" aria-labelledby={`viaserra-momento-${id}`}>
@@ -154,30 +180,36 @@ const ViaSerraPage = () => {
         <section id="preco" className="viaserra-preco" aria-labelledby="viaserra-preco-titulo">
           <div className="viaserra-wrap viaserra-preco-grid">
             <div>
-              <h2 id="viaserra-preco-titulo">Preço</h2>
+              <h2 id="viaserra-preco-titulo">{VIASERRA_PRECO_TITULO}</h2>
               <ul className="viaserra-condicoes">
                 {VIASERRA_CONDICOES.map((c) => (
                   <li key={c}><Check size={18} aria-hidden="true" />{c}</li>
                 ))}
               </ul>
             </div>
-            <ul className="viaserra-planos">
-              {VIASERRA_PLANOS.map((p) => (
-                <li key={p.nome}>
-                  <span>{p.nome}</span>
-                  <p><strong>{p.valor}</strong> {p.periodo}</p>
-                  <small>{p.nota}</small>
-                </li>
-              ))}
-            </ul>
-            <div className="viaserra-cta">
-              <a
-                href={linkTeste("preco")}
-                onClick={() => trackTesteViaSerra("viaserra_preco")}
-                className={`${CLASSE_BOTAO_PRIMARIO} gap-2`}
-              >
-                Testar {VIASERRA_TESTE_DIAS} dias grátis <ArrowRight size={18} aria-hidden="true" />
-              </a>
+            <div className="viaserra-preco-escolha">
+              <ul className="viaserra-planos">
+                {VIASERRA_PLANOS.map((p) => (
+                  <li key={p.nome} data-destaque={Boolean(p.destaque)}>
+                    <span>
+                      {p.nome}
+                      {p.destaque && <em>{p.destaque}</em>}
+                    </span>
+                    <p><strong>{p.valor}</strong> {p.periodo}</p>
+                    <small>{p.nota}</small>
+                  </li>
+                ))}
+              </ul>
+              <div ref={ctaPreco} className="viaserra-cta viaserra-preco-cta">
+                <a
+                  href={linkTeste("preco")}
+                  onClick={() => trackTesteViaSerra("viaserra_preco")}
+                  className={`${CLASSE_BOTAO_PRIMARIO} gap-2`}
+                >
+                  Testar {VIASERRA_TESTE_DIAS} dias grátis <ArrowRight size={18} aria-hidden="true" />
+                </a>
+                <p>{VIASERRA_NOTA_PRECO}</p>
+              </div>
             </div>
           </div>
         </section>
@@ -198,28 +230,34 @@ const ViaSerraPage = () => {
             </div>
           </div>
         </section>
-      </main>
-      <Footer>
-        <div ref={fecho} className="viaserra-fecho">
-          <FechoCarta
-            titulo="Teste o ViaSerra com as reservas da sua pousada"
-            texto={`${VIASERRA_TESTE_DIAS} dias grátis, sem cartão. Se preferir, conte como a recepção se organiza hoje e a gente conversa.`}
-            mensagemWhatsapp={MSG_WHATSAPP}
-            rotuloWhatsapp="Conversar sobre o ViaSerra"
-            onWhatsappClick={() => trackWhatsapp("viaserra_final_whatsapp")}
-            acaoPrincipal={
-              <a
-                href={linkTeste("final")}
-                onClick={() => trackTesteViaSerra("viaserra_final")}
-                className={`${CLASSE_BOTAO_PRIMARIO} px-3 text-sm sm:px-6`}
-              >
-                Testar {VIASERRA_TESTE_DIAS} dias grátis
-                <ArrowRight className="ml-2 h-4 w-4 shrink-0" aria-hidden="true" />
+
+        {/* Fecho próprio do ViaSerra, no verde do produto, retomando a promessa do topo. */}
+        <section ref={fecho} id="contato" className="viaserra-fecho" aria-labelledby="viaserra-fecho-titulo">
+          <div className="viaserra-wrap viaserra-fecho-grid">
+            <div>
+              <h2 id="viaserra-fecho-titulo">A partir da próxima reserva, nenhum quarto prometido duas vezes.</h2>
+              <p>
+                {VIASERRA_TESTE_DIAS} dias grátis, sem cartão, com as reservas da sua pousada. No fim do teste, nada é
+                apagado.
+              </p>
+            </div>
+            <div className="viaserra-fecho-acoes">
+              <a href={linkTeste("final")} onClick={() => trackTesteViaSerra("viaserra_final")} className={`${CLASSE_BOTAO_PRIMARIO} gap-2`}>
+                Testar {VIASERRA_TESTE_DIAS} dias grátis <ArrowRight size={18} aria-hidden="true" />
               </a>
-            }
-          />
-        </div>
-      </Footer>
+              <a
+                href={whatsappLink(MSG_WHATSAPP)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsapp("viaserra_final_whatsapp")}
+              >
+                Prefere conversar antes? Chame no WhatsApp
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
       <BarraTeste href={linkTeste("barra")} onClick={() => trackTesteViaSerra("viaserra_barra")} alvos={alvosBarra} />
     </div>
   );

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { registrarContato } from "@/lib/consentimento";
 import { BrhAnimado } from "@/components/brand/BrhAnimado";
@@ -24,7 +24,7 @@ const CLASSE_CONVERSAR =
  * percorre b → r → h → o → r → n e ele para na pose inteira. Passar o mouse ou focar o logo repete. Ao rolar a página, as
  * letras acompanham o scroll (para frente ou para trás) e voltam à pose inteira quando ele para.
  */
-export const SiteHeader = ({ inicio = false }: { inicio?: boolean }) => {
+export const SiteHeader = ({ inicio = false, acao }: { inicio?: boolean; acao?: ReactNode }) => {
   const [rodada, setRodada] = useState(0);
   const [menuAberto, setMenuAberto] = useState(false);
   const menuId = useId();
@@ -58,50 +58,59 @@ export const SiteHeader = ({ inicio = false }: { inicio?: boolean }) => {
           <BrhAnimado key={rodada} title="" svgClassName="block h-11 w-auto" acompanhaRolagem />
         </Link>
 
-        <nav aria-label="Seções" className="hidden items-center gap-8 text-sm md:flex">
+        {/* Página de produto (ex.: /viaserra): sem a navegação da agência, só a ação do produto. */}
+        {acao ? (
+          acao
+        ) : (
+          <>
+            <nav aria-label="Seções" className="hidden items-center gap-8 text-sm md:flex">
+              {links.map((l) => (
+                <a key={l.href} href={l.href} className={CLASSE_LINK}>
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                ref={botaoMenu}
+                aria-expanded={menuAberto}
+                aria-controls={menuId}
+                onClick={() => setMenuAberto((aberto) => !aberto)}
+                className={`${CLASSE_LINK} h-11 px-3 text-sm font-medium md:hidden`}
+              >
+                Menu
+              </button>
+              <a
+                href={whatsappLink(inicio ? CONTATO_ROTINA_WHATSAPP.mensagem : undefined)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={inicio ? "Conversar no WhatsApp" : undefined}
+                data-origem={inicio ? "header_whatsapp" : undefined}
+                onClick={() => registrarContato("Contact", "header_whatsapp", "whatsapp")}
+                className={cn(CLASSE_CONVERSAR, inicio && "px-3 sm:px-5")}
+              >
+                {inicio ? "WhatsApp" : "Conversar"}
+              </a>
+            </div>
+          </>
+        )}
+      </div>
+      {!acao && (
+        <nav
+          id={menuId}
+          aria-label="Seções"
+          hidden={!menuAberto}
+          className="absolute inset-x-0 top-full grid border-y border-t-rule bg-t-paper px-[var(--gutter)] py-2 shadow-[var(--shadow-float)] md:hidden"
+        >
           {links.map((l) => (
-            <a key={l.href} href={l.href} className={CLASSE_LINK}>
+            <a key={l.href} href={l.href} className={`${CLASSE_LINK} flex min-h-11 items-center`} onClick={() => setMenuAberto(false)}>
               {l.label}
             </a>
           ))}
         </nav>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            ref={botaoMenu}
-            aria-expanded={menuAberto}
-            aria-controls={menuId}
-            onClick={() => setMenuAberto((aberto) => !aberto)}
-            className={`${CLASSE_LINK} h-11 px-3 text-sm font-medium md:hidden`}
-          >
-            Menu
-          </button>
-          <a
-            href={whatsappLink(inicio ? CONTATO_ROTINA_WHATSAPP.mensagem : undefined)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={inicio ? "Conversar no WhatsApp" : undefined}
-            data-origem={inicio ? "header_whatsapp" : undefined}
-            onClick={() => registrarContato("Contact", "header_whatsapp", "whatsapp")}
-            className={cn(CLASSE_CONVERSAR, inicio && "px-3 sm:px-5")}
-          >
-            {inicio ? "WhatsApp" : "Conversar"}
-          </a>
-        </div>
-      </div>
-      <nav
-        id={menuId}
-        aria-label="Seções"
-        hidden={!menuAberto}
-        className="absolute inset-x-0 top-full grid border-y border-t-rule bg-t-paper px-[var(--gutter)] py-2 shadow-[var(--shadow-float)] md:hidden"
-      >
-        {links.map((l) => (
-          <a key={l.href} href={l.href} className={`${CLASSE_LINK} flex min-h-11 items-center`} onClick={() => setMenuAberto(false)}>
-            {l.label}
-          </a>
-        ))}
-      </nav>
+      )}
     </header>
   );
 };

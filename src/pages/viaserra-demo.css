@@ -9,7 +9,14 @@
 .viaserra-demo-grid { display: grid; gap: 1.5rem; }
 .viaserra-demo-texto h2 { max-width: 18ch; font-size: var(--text-section); }
 .viaserra-demo-texto p { max-width: 42ch; margin-top: .75rem; }
-.viaserra-demo-texto .viaserra-demo-teclado { color: var(--color-muted); font: 400 .875rem/1.4 var(--font-outlier); }
+.viaserra-demo-texto .viaserra-demo-dica { color: var(--color-muted); font-size: .875rem; line-height: 1.25rem; }
+.viaserra-demo-toque { display: none; }
+
+/* Telas de toque: a dica do dedo no lugar da dica do teclado. */
+@media (hover: none) and (pointer: coarse) {
+  .viaserra-demo-teclado { display: none; }
+  .viaserra-demo-toque { display: block; }
+}
 
 .viaserra-demo-app {
   min-width: 0;
@@ -79,26 +86,44 @@
   transition: transform 200ms var(--via-ease), opacity 200ms var(--via-ease);
 }
 
-.viaserra-demo-reserva[data-cor="azul"] { background: #3c6e8f; }
-.viaserra-demo-reserva[data-cor="ambar"] { background: #8a5a1c; }
+/* As cores de status do app (as do Reel), um tom mais fundo para o texto passar no contraste. */
+.viaserra-demo-reserva[data-cor="verde"] { background: #047857; }
+.viaserra-demo-reserva[data-cor="azul"] { background: #2563eb; }
+.viaserra-demo-reserva[data-cor="ambar"] { background: #fbbf24; color: var(--color-ink); }
+.viaserra-demo-reserva[data-ocupante="true"] { outline: 3px solid #b42318; outline-offset: 2px; }
 .viaserra-demo-reserva:hover { transform: translateY(-1px); }
 .viaserra-demo-reserva:active { cursor: grabbing; }
 .viaserra-demo-reserva[data-selecionada="true"] { border-color: var(--color-ink); box-shadow: 0 0 0 2px var(--via-white) inset; }
 .viaserra-demo-reserva[data-arrastando="true"] { opacity: .45; }
 .viaserra-demo-reserva:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
+/* Por cima das reservas, translúcido: o destino aparece mesmo quando cai inteiro sobre outra reserva. */
 .viaserra-demo-fantasma {
   z-index: 2;
+  display: grid;
+  place-items: center;
   border: 2px dashed var(--via-green);
   background: color-mix(in srgb, var(--via-green-soft) 70%, transparent);
   pointer-events: none;
 }
 
-.viaserra-demo-fantasma[data-conflito="true"] { border-color: #b42318; background: #fde8e6cc; }
+.viaserra-demo-fantasma[data-conflito="true"] { border-color: #b42318; background: #fde8e6b3; }
+.viaserra-demo-fantasma[data-conflito="true"]::after {
+  content: "ocupado";
+  padding: .125rem .5rem;
+  border-radius: 999px;
+  background: #b42318;
+  color: white;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
 
-.viaserra-demo-aviso { min-height: 4.5rem; padding: 0 .75rem .75rem; }
+/* Altura reservada para o aviso mais longo não empurrar os controles (no celular ele quebra em mais linhas). */
+.viaserra-demo-aviso { min-height: 7.5rem; padding: 0 .75rem .75rem; }
+@media (min-width: 960px) { .viaserra-demo-aviso { min-height: 5.5rem; } }
 
-.viaserra-demo-aviso p {
+.viaserra-demo-aviso > div {
   display: flex;
   align-items: flex-start;
   gap: .5rem;
@@ -111,7 +136,20 @@
   line-height: 1.25rem;
 }
 
-.viaserra-demo-aviso p[data-tipo="conflito"] { border-color: #f4c7c3; background: #fdf0ee; color: #8f1d13; }
+.viaserra-demo-aviso > div[data-tipo="dica"] { border-color: var(--color-rule); background: var(--color-paper); color: var(--color-ink); }
+/* O bloqueio é a vitória do produto: tom de proteção (verde), não de erro. O vermelho fica só no quarto ocupado. */
+.viaserra-demo-aviso > div[data-tipo="conflito"] { border-color: var(--via-green); background: var(--via-green-soft); color: var(--via-green-dark); }
+.viaserra-demo-aviso strong { font-weight: 600; }
+.viaserra-demo-aviso a {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  color: var(--via-green-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .viaserra-demo-aviso svg { flex-shrink: 0; margin-top: 1px; }
 
 .viaserra-demo-controles {
@@ -138,6 +176,7 @@
   transition: background-color 200ms var(--via-ease);
 }
 
+.viaserra-demo-controles .viaserra-demo-reiniciar { display: inline-flex; width: auto; gap: .375rem; padding-inline: .75rem; font-size: .875rem; font-weight: 500; }
 .viaserra-demo-controles button:hover:not(:disabled) { background: var(--via-green-soft); }
 .viaserra-demo-controles button:active:not(:disabled) { transform: translateY(1px); }
 .viaserra-demo-controles button:disabled { opacity: .4; cursor: not-allowed; }

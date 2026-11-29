@@ -1,12 +1,14 @@
 // DEV-0068: demonstração interativa do calendário do ViaSerra. O visitante arrasta uma reserva para
 // outro quarto ou dia; se cair em cima de outra reserva no mesmo quarto, volta para o lugar e aparece
-// o mesmo aviso do app ("Já existe reserva ativa neste período", constraint bookings_no_overlap).
+// o bloqueio do app (constraint bookings_no_overlap; no app o aviso é "Já existe reserva ativa neste
+// período"). Aqui a mensagem começa pelo que o visitante ganha: o quarto ficou protegido.
 // Teclado e leitor de tela: cada reserva é um botão; com ela selecionada, as setas (ou os botões
 // abaixo do calendário) movem um dia ou um quarto. Tudo é anunciado numa região aria-live.
-// Dados de exemplo, nada de cliente real.
+// Dados de exemplo, nada de cliente real. As cores seguem as do app (status da reserva), como no Reel:
+// verde hospedado, azul confirmada, amarelo a confirmar. Lima e Costa têm a mesma cor de propósito.
 
-import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleAlert, CircleCheck, RotateCcw } from "lucide-react";
+import { forwardRef, useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleCheck, RotateCcw, ShieldCheck } from "lucide-react";
 import { CLASSE_BOTAO_PRIMARIO } from "@/components/diagnostico/BotaoDiagnostico";
 import { VIASERRA_TESTE_DIAS } from "@/content/viaserraPreco";
 import "@/pages/viaserra-demo.css";
@@ -25,7 +27,8 @@ const INICIAIS: Reserva[] = [
   { id: "alves", familia: "Alves", quarto: 3, inicio: 3, noites: 3, cor: "ambar" },
 ];
 
-type Aviso = { tipo: "ok" | "conflito"; texto: string } | null;
+/** conflito: id da reserva que já ocupa o quarto (fica marcada); movida: id da que acabou de mudar. */
+type Aviso = { tipo: "ok" | "conflito"; titulo?: string; texto: string; conflito?: string; movida?: string } | null;
 
 function conflitaCom(lista: Reserva[], r: Reserva): Reserva | undefined {
   return lista.find(
@@ -37,9 +40,28 @@ const periodo = (r: Reserva) => `${DIAS_EXTENSO[r.inicio]} a ${DIAS_EXTENSO[r.in
 const nomeQuarto = (q: number) => `quarto ${q + 1}`;
 const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
+/**
+ * Depois de um conflito, o próximo passo: outro quarto livre nas mesmas datas (fora o de origem, onde a
+ * reserva já está) ou, no mesmo quarto, as datas livres mais próximas.
+ */
+function sugestao(lista: Reserva[], destino: Reserva, origem: number): string {
+  const quarto = QUARTOS.map((_, q) => q).find(
+    (q) => q !== destino.quarto && q !== origem && !conflitaCom(lista, { ...destino, quarto: q }),
+  );
+  if (quarto !== undefined) return ` Nessas datas, o ${nomeQuarto(quarto)} está livre.`;
+  const inicios = Array.from({ length: DIAS.length - destino.noites + 1 }, (_, i) => i)
+    .filter((i) => !conflitaCom(lista, { ...destino, inicio: i }))
+    .sort((a, b) => Math.abs(a - destino.inicio) - Math.abs(b - destino.inicio));
+  if (inicios.length === 0) return "";
+  return ` No ${nomeQuarto(destino.quarto)}, cabe de ${periodo({ ...destino, inicio: inicios[0] })}.`;
+}
+
 type Arraste = { id: string; dxCelula: number; quarto: number; inicio: number; moveu: boolean; x0: number; y0: number };
 
-export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTeste: () => void }) {
+export const ViaSerraDemo = forwardRef<HTMLElement, { hrefTeste: string; onTeste: () => void }>(function ViaSerraDemo(
+  { hrefTeste, onTeste },
+  ref,
+) {
   const [reservas, setReservas] = useState(INICIAIS);
   const [selecionada, setSelecionada] = useState<string | null>(null);
   const [aviso, setAviso] = useState<Aviso>(null);
@@ -61,7 +83,9 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
       if (outra) {
         setAviso({
           tipo: "conflito",
-          texto: `Já existe reserva ativa neste período. O ${nomeQuarto(destino.quarto)} está com a família ${outra.familia}; a reserva da família ${atual.familia} continua onde estava.`,
+          titulo: `Bloqueado: o ${nomeQuarto(destino.quarto)} já é da família ${outra.familia} nesses dias.`,
+          texto: `A família ${atual.familia} continua onde estava.${sugestao(reservas, destino, atual.quarto)}`,
+          conflito: outra.id,
         });
         return;
       }
@@ -69,6 +93,7 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
       setAviso({
         tipo: "ok",
         texto: `Reserva da família ${atual.familia} no ${nomeQuarto(destino.quarto)}, de ${periodo(destino)}.`,
+        movida: id,
       });
     },
     [reservas],
@@ -101,7 +126,9 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
     if (!arraste || arraste.id !== r.id) return;
     const cel = celulaEm(e.clientX, e.clientY);
     if (!cel) return;
-    const moveu = arraste.moveu || Math.hypot(e.clientX - arraste.x0, e.clientY - arraste.y0) > 6;
+    // No toque, um limite maior evita que um deslize curto vire arraste sem querer.
+    const limite = e.pointerType === "touch" ? 12 : 6;
+    const moveu = arraste.moveu || Math.hypot(e.clientX - arraste.x0, e.clientY - arraste.y0) > limite;
     setArraste({
       ...arraste,
       moveu,
@@ -142,12 +169,22 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
     setAviso(null);
   };
 
+  // Pequeno salto na reserva que acabou de mudar de lugar (sem ele com movimento reduzido).
+  useEffect(() => {
+    if (!aviso?.movida || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    grade.current
+      ?.querySelector<HTMLElement>(`[data-id="${aviso.movida}"]`)
+      ?.animate([{ transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 400, easing: "cubic-bezier(.22, 1, .36, 1)" });
+  }, [aviso]);
+
   const sel = reservas.find((r) => r.id === selecionada);
   const fantasma = arraste?.moveu ? reservas.find((r) => r.id === arraste.id) : undefined;
   const fantasmaConflita = fantasma && conflitaCom(reservas, { ...fantasma, quarto: arraste!.quarto, inicio: arraste!.inicio });
+  // Reserva que já ocupa o lugar: durante o arraste, ou a do último aviso de conflito.
+  const ocupante = fantasma ? fantasmaConflita?.id : aviso?.conflito;
 
   return (
-    <section id="demonstracao" className="viaserra-demo" aria-labelledby="viaserra-demo-titulo">
+    <section ref={ref} id="demonstracao" className="viaserra-demo" aria-labelledby="viaserra-demo-titulo">
       <div className="viaserra-wrap viaserra-demo-grid">
         <div className="viaserra-demo-texto">
           <h2 id="viaserra-demo-titulo">Tente prometer o mesmo quarto duas vezes.</h2>
@@ -155,8 +192,11 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
             Arraste uma reserva para outro dia ou quarto. Ponha a família Lima em cima da família Costa e veja o que o
             ViaSerra faz.
           </p>
-          <p className="viaserra-demo-teclado">
+          <p className="viaserra-demo-dica viaserra-demo-teclado">
             Pelo teclado: escolha uma reserva com Tab e mova com as setas.
+          </p>
+          <p className="viaserra-demo-dica viaserra-demo-toque">
+            No celular: toque na reserva e arraste. Os botões abaixo do calendário também movem.
           </p>
         </div>
 
@@ -201,6 +241,8 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
                   data-cor={r.cor}
                   data-selecionada={selecionada === r.id}
                   data-arrastando={arraste?.id === r.id && arraste.moveu}
+                  data-ocupante={ocupante === r.id}
+                  data-id={r.id}
                   aria-pressed={selecionada === r.id}
                   aria-label={`Família ${r.familia}, ${nomeQuarto(r.quarto)}, de ${periodo(r)}`}
                   style={{ gridRow: r.quarto + 1, gridColumn: `${r.inicio + 1} / span ${r.noites}` }}
@@ -221,15 +263,29 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
           </div>
 
           <div className="viaserra-demo-aviso" role="status" aria-live="polite">
+            {!aviso && (
+              <div data-tipo="dica">
+                <ArrowRight size={18} aria-hidden="true" />
+                <p>Comece pela família Lima: leve a reserva para o Q2, no sábado.</p>
+              </div>
+            )}
             {aviso && (
-              <p data-tipo={aviso.tipo}>
+              <div data-tipo={aviso.tipo}>
                 {aviso.tipo === "conflito" ? (
-                  <CircleAlert size={18} aria-hidden="true" />
+                  <ShieldCheck size={20} aria-hidden="true" />
                 ) : (
                   <CircleCheck size={18} aria-hidden="true" />
                 )}
-                <span>{aviso.texto}</span>
-              </p>
+                <p>
+                  {aviso.titulo && <strong>{aviso.titulo} </strong>}
+                  {aviso.texto}
+                  {aviso.tipo === "conflito" && (
+                    <a href={hrefTeste} onClick={onTeste}>
+                      Isso na sua pousada: testar {VIASERRA_TESTE_DIAS} dias grátis
+                    </a>
+                  )}
+                </p>
+              </div>
             )}
           </div>
 
@@ -248,8 +304,8 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
               <button type="button" onClick={() => moverSelecionada(1, 0)} disabled={!sel} aria-label="Quarto de baixo">
                 <ArrowDown size={18} aria-hidden="true" />
               </button>
-              <button type="button" onClick={reiniciar} aria-label="Recomeçar a demonstração">
-                <RotateCcw size={18} aria-hidden="true" />
+              <button type="button" onClick={reiniciar} className="viaserra-demo-reiniciar" aria-label="Recomeçar a demonstração">
+                <RotateCcw size={18} aria-hidden="true" /> <span aria-hidden="true">Recomeçar</span>
               </button>
             </div>
           </div>
@@ -264,4 +320,4 @@ export function ViaSerraDemo({ hrefTeste, onTeste }: { hrefTeste: string; onTest
       </div>
     </section>
   );
-}
+});
