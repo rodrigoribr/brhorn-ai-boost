@@ -6,7 +6,8 @@
 // Mudou o texto ou o desenho? Muda no folder primeiro e copia para cá. O aviso dentro do app (DEV-0076) usa os mesmos textos.
 // public/imagens/viaserra-email/ guarda as imagens do e-mail de boas-vindas do teste grátis (mesmo folder, pasta email/img/,
 // enviado pelo n8n do brhcasa, workflow trial-viaserra). O e-mail aponta para https://brhorn.com/imagens/viaserra-email/:
-// não renomear nem apagar esses arquivos, senão os e-mails já enviados perdem as imagens.
+// não renomear nem apagar esses arquivos, senão os e-mails já enviados perdem as imagens. O modelo do e-mail
+// (boas-vindas.html, com %%OLA%% e %%CONTA%%) também mora lá: sai de email/montar_email.py (email-n8n.html) do folder.
 // **negrito** é marcado com asteriscos duplos.
 
 export type Aparelho = "android" | "iphone";
