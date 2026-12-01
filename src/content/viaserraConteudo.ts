@@ -1,7 +1,7 @@
 // DEV-0068: conteúdo da página /viaserra. Cada função e cada resposta foi conferida no código do
 // brh_pousada em 2026-11-29 (lista com o arquivo de cada uma na Spec do plano, vault
 // brhorn/Site_Brhorn/10_Planejamento/2026-11_DEV-0068_ViaSerra_Pagina_Reel). Regras:
-// - só o que o app faz HOJE; função nova entra aqui depois de estar no ar;
+// - só o que o app faz HOJE; função nova entra aqui depois de estar no ar (várias pousadas: DEV-0073, no ar em 2026-11-30);
 // - nenhum número inventado, nenhum nome de cliente sem autorização por escrito;
 // - "cancela quando quiser" fica fora até existirem os Termos da assinatura e o cancelamento pela tela.
 
@@ -57,6 +57,10 @@ export const VIASERRA_MOMENTOS: { id: string; etapa: string; titulo: string; ite
         texto: "Instala na tela inicial e abre direto, sem procurar no navegador.",
       },
       {
+        titulo: "Mais de uma pousada, uma conta só",
+        texto: "Cada pousada tem a sua cor no calendário, e um filtro mostra uma de cada vez, com a ocupação e a receita só dela.",
+      },
+      {
         titulo: "Histórico de cada hóspede",
         texto: "As estadias anteriores à mão, para reconhecer quem volta.",
       },
@@ -88,7 +92,7 @@ export const VIASERRA_PERGUNTAS: { id: string; pergunta: string; resposta: strin
     id: "pessoas",
     pergunta: "Quantas pessoas podem usar?",
     resposta:
-      "Hoje é uma conta por pousada. Quem atende entra com o mesmo login, e o sistema não cobra por pessoa. Contas separadas para cada funcionário ainda não existem.",
+      "Hoje é um login por conta, mesmo com mais de uma pousada. Quem atende entra com esse login, e o sistema não cobra por pessoa. Contas separadas para cada funcionário ainda não existem.",
   },
   {
     id: "aparelhos",

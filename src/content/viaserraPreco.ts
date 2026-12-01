@@ -19,6 +19,7 @@ export const VIASERRA_CONDICOES = [
   `${VIASERRA_TESTE_DIAS} dias grátis, sem cartão e sem taxa de entrada`,
   "Não cobra por pessoa: quem atende entra com o mesmo login",
   "No fim do teste, nada é apagado",
+  "Mais de uma pousada? Cada uma a mais soma R$ 29 por mês (R$ 290 por ano)",
 ] as const;
 
 /** Debaixo do botão do preço. A primeira cobrança vence no último dia do teste (ver o FAQ "fim do teste"). */
