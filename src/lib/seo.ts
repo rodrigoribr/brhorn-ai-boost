@@ -4,7 +4,18 @@
 
 export const SITE = "https://www.brhorn.com";
 
-type SeoRota = { titulo: string; descricao: string; canonical: string };
+// imagem: prévia do link (WhatsApp, LinkedIn). Sem ela, vale a da home (index.html).
+type SeoRota = { titulo: string; descricao: string; canonical: string; imagem?: { src: string; alt: string } };
+
+const IMAGEM_PADRAO = {
+  src: "/og-imagem.png",
+  alt: "O monograma brh e as quatro fases do trabalho com agentes de IA. Diagnóstico, projeto, piloto e rotina.",
+};
+
+const IMAGEM_VIASERRA = {
+  src: "/og-viaserra.png",
+  alt: "O ViaSerra no celular: o calendário de ocupação dos quartos e o aviso de que já existe reserva ativa no período.",
+};
 
 export const SEO_ROTAS: Record<string, SeoRota> = {
   "/": {
@@ -30,6 +41,7 @@ export const SEO_ROTAS: Record<string, SeoRota> = {
     descricao:
       "Sistema para pousada: o mesmo quarto não aceita duas reservas nas mesmas datas. Calendário, hóspedes e pagamentos no celular. Teste 14 dias grátis.",
     canonical: "/viaserra",
+    imagem: IMAGEM_VIASERRA,
   },
   // mesma página do /viaserra: o canonical aponta para lá para não duplicar no Google
   "/pousadas": {
@@ -37,6 +49,7 @@ export const SEO_ROTAS: Record<string, SeoRota> = {
     descricao:
       "Sistema para pousada: o mesmo quarto não aceita duas reservas nas mesmas datas. Calendário, hóspedes e pagamentos no celular. Teste 14 dias grátis.",
     canonical: "/viaserra",
+    imagem: IMAGEM_VIASERRA,
   },
 };
 
@@ -82,6 +95,10 @@ export const aplicarSeo = (caminho: string) => {
   metaProp("og:title", seo.titulo);
   metaProp("og:description", seo.descricao);
   metaProp("og:url", url);
+  const imagem = seo.imagem ?? IMAGEM_PADRAO;
+  metaProp("og:image", SITE + imagem.src);
+  metaProp("og:image:alt", imagem.alt);
+  metaNome("twitter:image", SITE + imagem.src);
   meta('link[rel="canonical"]', () => {
     const l = document.createElement("link");
     l.setAttribute("rel", "canonical");
