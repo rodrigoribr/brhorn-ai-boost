@@ -269,3 +269,60 @@ body:has(.viaserra-page) [data-origem="botao_fixo"] { display: none; }
   .viaserra-momentos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .viaserra-faq-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); column-gap: 3rem; }
 }
+
+/* DEV-0075: "Instale no seu celular" (#instalar). Desenhos e textos do folder "Primeiros passos" (ver viaserraInstalar.ts). */
+.viaserra-instalar { padding-block: clamp(3rem, 7vw, 6rem); border-top: 1px solid var(--color-rule); }
+.viaserra-instalar h2 { max-width: 18ch; margin-top: .75rem; font-size: var(--text-section); }
+.viaserra-instalar-etiqueta { display: inline-flex; align-items: center; gap: .375rem; color: var(--via-green); font: 500 .75rem/1rem var(--font-outlier); text-transform: uppercase; letter-spacing: .04em; }
+.viaserra-instalar-intro { max-width: 58ch; margin-top: .75rem; color: var(--color-muted); font-size: 1.125rem; line-height: 1.75rem; }
+.viaserra-instalar-intro strong { color: var(--color-ink); font-weight: 600; }
+
+.viaserra-instalar-abas { display: inline-flex; gap: .25rem; margin-top: 2rem; padding: .25rem; border: 1px solid var(--color-rule); border-radius: 999px; background: var(--via-white); }
+.viaserra-instalar-abas button { min-height: 44px; padding: .5rem 1.25rem; border-radius: 999px; color: var(--color-muted); font-weight: 500; transition: background-color 200ms var(--via-ease), color 200ms var(--via-ease); }
+.viaserra-instalar-abas button small { font: 400 .8125rem/1 var(--font-outlier); opacity: .8; }
+.viaserra-instalar-abas button:hover { color: var(--color-ink); }
+.viaserra-instalar-abas button[aria-selected="true"] { background: var(--via-green); color: var(--via-white); }
+
+.viaserra-instalar-painel { margin-top: 2rem; }
+
+/* No celular, os 3 passos deslizam de lado; do tablet para cima, ficam lado a lado. */
+.viaserra-instalar-passos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(72%, 15rem);
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: .75rem;
+  overscroll-behavior-x: contain;
+}
+.viaserra-instalar-passos li { display: grid; align-content: start; gap: .875rem; scroll-snap-align: start; }
+.viaserra-instalar-passos img { width: 100%; height: auto; border-radius: 1.25rem; background: #eaf1fe; }
+.viaserra-instalar-passos p { display: grid; grid-template-columns: auto 1fr; gap: .625rem; font-size: .9375rem; line-height: 1.4; }
+.viaserra-instalar-passos p > span:first-child { display: inline-grid; width: 1.75rem; height: 1.75rem; place-items: center; border-radius: 50%; background: var(--via-green); color: var(--via-white); font: 600 .8125rem/1 var(--font-body); }
+.viaserra-instalar-passos strong, .viaserra-instalar-pronto strong, .viaserra-instalar-dica strong { font-weight: 600; color: var(--color-ink); }
+
+@media (min-width: 768px) {
+  .viaserra-instalar-passos { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 15rem)); overflow: visible; padding-bottom: 0; }
+}
+
+.viaserra-instalar-dica { max-width: 60ch; margin-top: 1.5rem; padding: .875rem 1rem; border-left: 3px solid var(--via-green); border-radius: 0 .5rem .5rem 0; background: var(--via-green-soft); color: var(--via-green-dark); }
+
+.viaserra-instalar-pronto { display: grid; grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr); gap: 1rem; align-items: start; max-width: 46rem; margin-top: 3rem; padding: 1.25rem; border: 1px solid var(--color-rule); border-radius: 1rem; background: var(--via-white); }
+.viaserra-instalar-pronto img { width: 100%; height: auto; border-radius: .75rem; }
+.viaserra-instalar-pronto h3 { font: 500 1.25rem/1.6rem var(--font-display); }
+.viaserra-instalar-pronto > div > p { margin-top: .375rem; color: var(--color-muted); }
+.viaserra-instalar-pronto ul { display: grid; gap: .5rem; margin-top: .875rem; }
+.viaserra-instalar-pronto li { display: grid; grid-template-columns: auto 1fr; gap: .5rem; color: var(--color-muted); font-size: .9375rem; line-height: 1.4; }
+.viaserra-instalar-pronto li svg { margin-top: 1px; color: var(--via-green); }
+
+/* No celular: ícone pequeno ao lado do título, lista embaixo na largura toda. */
+@media (max-width: 767px) {
+  .viaserra-instalar-pronto { column-gap: 1rem; row-gap: 0; }
+  .viaserra-instalar-pronto > div { display: contents; }
+  .viaserra-instalar-pronto img { grid-row: span 2; }
+  .viaserra-instalar-pronto > div > p { grid-column: 2; }
+  .viaserra-instalar-pronto ul { grid-column: 1 / -1; margin-top: 1rem; }
+}
+@media (min-width: 768px) { .viaserra-instalar-pronto { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 2rem; align-items: center; padding: 1.5rem 2rem; } }
+@media (prefers-reduced-motion: reduce) { .viaserra-instalar-abas button { transition: none; } }

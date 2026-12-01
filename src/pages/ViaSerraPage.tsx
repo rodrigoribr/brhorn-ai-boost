@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { ArrowRight, BadgeCheck, Check, MountainSnow, Plus } from "lucide-react";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import { ViaSerraDemo } from "@/components/produto/ViaSerraDemo";
+import { ViaSerraInstalar } from "@/components/produto/ViaSerraInstalar";
 import Footer from "@/components/Footer";
 import { useAvisoAberto } from "@/components/AvisoCookies";
 import { CLASSE_LINK_TEXTO } from "@/components/home/classes";
@@ -230,6 +231,8 @@ const ViaSerraPage = () => {
             </div>
           </div>
         </section>
+
+        <ViaSerraInstalar />
 
         {/* Fecho próprio do ViaSerra, no verde do produto, retomando a promessa do topo. */}
         <section ref={fecho} id="contato" className="viaserra-fecho" aria-labelledby="viaserra-fecho-titulo">
