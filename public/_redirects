@@ -1,0 +1,19 @@
+# Cloudflare Pages: redirects do site (fonte da verdade desde 2026-12-03, DEV-0067).
+# O vercel.json repete estes redirects só enquanto o www ainda aponta para a Vercel.
+# Ordem importa: a primeira regra que casar vence.
+
+# Página antiga de pousadas
+/pousadas                   /viaserra                  301
+
+# Endereços antigos dos segmentos
+/clinicas                   /configuracao-de-agentes   301
+/imobiliarias               /configuracao-de-agentes   301
+/profissionais-liberais     /configuracao-de-agentes   301
+/marketing                  /configuracao-de-agentes   301
+/contabilidade              /configuracao-de-agentes   301
+/restaurantes               /configuracao-de-agentes   301
+/ecommerce                  /configuracao-de-agentes   301
+/automacoes-personalizadas  /configuracao-de-agentes   301
+
+# Rota do app sem página estática: entrega o app direto (sem passar pelo 404.html)
+/exclusao-dados             /                          200

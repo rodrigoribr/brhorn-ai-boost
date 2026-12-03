@@ -71,3 +71,10 @@ Yes, you can!
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+
+## Hospedagem e redirects (brhorn)
+
+O site é servido pelo **Cloudflare Pages**. Os redirects ficam em `public/_redirects`, que é a
+**fonte da verdade** desde 2026-12-03 (DEV-0067). O `vercel.json` repete os mesmos redirects só
+enquanto o `www.brhorn.com` ainda aponta para a Vercel; ao mudar um redirect, mude nos dois até a
+Vercel sair, e então apague o `vercel.json`.
