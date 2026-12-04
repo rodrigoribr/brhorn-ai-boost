@@ -62,8 +62,8 @@ server.listen(PORT, async () => {
         console.log('Launching browser...');
         let browser;
 
-        if (process.env.VERCEL) {
-            console.log('Detected Vercel environment. Using @sparticuz/chromium...');
+        if (process.env.VERCEL || process.env.CF_PAGES) {
+            console.log('Detected Vercel or Cloudflare Pages build. Using @sparticuz/chromium...');
             try {
                 const chromium = (await import('@sparticuz/chromium')).default;
                 browser = await puppeteer.launch({
