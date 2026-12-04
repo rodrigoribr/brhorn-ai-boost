@@ -1,4 +1,4 @@
-# Cloudflare (Worker com arquivos estáticos): redirects do site (fonte da verdade desde 2026-12-03, DEV-0067).
+# Cloudflare Pages: redirects do site (fonte da verdade desde 2026-12-03, DEV-0067).
 # O vercel.json repete estes redirects só enquanto o www ainda aponta para a Vercel.
 # Ordem importa: a primeira regra que casar vence.
 
@@ -15,4 +15,6 @@
 /ecommerce                  /configuracao-de-agentes   301
 /automacoes-personalizadas  /configuracao-de-agentes   301
 
-# Rota sem arquivo (ex.: /exclusao-dados) cai no index.html pelo modo SPA do wrangler.jsonc.
+# Rota do app sem página estática: entrega o app direto. O 404.html desliga o fallback de SPA do
+# Pages, então rota nova do app sem .html precisa de linha aqui.
+/exclusao-dados             /                          200

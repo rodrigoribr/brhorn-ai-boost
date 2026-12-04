@@ -74,7 +74,7 @@ Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-trick
 
 ## Hospedagem e redirects (brhorn)
 
-O site é servido pelo **Cloudflare** (Worker `brhorn-ai-boost` com arquivos estáticos, config em `wrangler.jsonc`). Os redirects ficam em `public/_redirects`, que é a
+O site é servido pelo **Cloudflare Pages** (projeto `brhorn-ai-boost`, build `npm run build`, saída `dist`). As páginas estáticas são `<rota>.html`, para a URL ficar sem barra no fim. Os redirects ficam em `public/_redirects`, que é a
 **fonte da verdade** desde 2026-12-03 (DEV-0067). O `vercel.json` repete os mesmos redirects só
 enquanto o `www.brhorn.com` ainda aponta para a Vercel; ao mudar um redirect, mude nos dois até a
 Vercel sair, e então apague o `vercel.json`.
