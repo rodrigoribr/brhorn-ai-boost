@@ -62,27 +62,33 @@ server.listen(PORT, async () => {
         console.log('Launching browser...');
         let browser;
 
-        if (process.env.VERCEL || process.env.CF_PAGES) {
-            console.log('Detected Vercel or Cloudflare Pages build. Using @sparticuz/chromium...');
-            try {
-                const chromium = (await import('@sparticuz/chromium')).default;
-                browser = await puppeteer.launch({
-                    args: chromium.args,
-                    defaultViewport: chromium.defaultViewport,
-                    executablePath: await chromium.executablePath(),
-                    headless: chromium.headless,
-                    ignoreHTTPSErrors: true,
-                });
-            } catch (err) {
-                console.error('Failed to load @sparticuz/chromium:', err);
-                throw err;
-            }
+        // @sparticuz/chromium traz as próprias bibliotecas: serve em build de nuvem
+        // (Vercel, Cloudflare Pages/Workers Builds), onde o Chrome do puppeteer não abre.
+        const launchSparticuz = async () => {
+            const chromium = (await import('@sparticuz/chromium')).default;
+            return puppeteer.launch({
+                args: chromium.args,
+                defaultViewport: chromium.defaultViewport,
+                executablePath: await chromium.executablePath(),
+                headless: chromium.headless,
+                ignoreHTTPSErrors: true,
+            });
+        };
+
+        if (process.env.VERCEL || process.env.CF_PAGES || process.env.WORKERS_CI) {
+            console.log('Detected cloud build. Using @sparticuz/chromium...');
+            browser = await launchSparticuz();
         } else {
             console.log('Detected Local environment. Using default Puppeteer...');
-            browser = await puppeteer.launch({
-                headless: true,
-                args: ['--no-sandbox', '--disable-setuid-sandbox']
-            });
+            try {
+                browser = await puppeteer.launch({
+                    headless: true,
+                    args: ['--no-sandbox', '--disable-setuid-sandbox']
+                });
+            } catch (err) {
+                console.warn('Default Puppeteer failed, falling back to @sparticuz/chromium:', err.message);
+                browser = await launchSparticuz();
+            }
         }
 
         const page = await browser.newPage();
