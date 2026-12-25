@@ -51,9 +51,24 @@ export const SEO_ROTAS: Record<string, SeoRota> = {
     canonical: "/viaserra",
     imagem: IMAGEM_VIASERRA,
   },
+  // Páginas legais: o texto mora só em src/pages. Não criar .html com o mesmo nome em public/,
+  // porque ele vence a rota no acesso direto (DEV-0100).
+  "/politica-privacidade": {
+    titulo: "Política de Privacidade · brhorn",
+    descricao: "Política de Privacidade do site da brhorn.",
+    canonical: "/politica-privacidade",
+  },
+  "/termos-uso": {
+    titulo: "Termos de Uso · brhorn",
+    descricao: "Termos de Uso do site da brhorn.",
+    canonical: "/termos-uso",
+  },
+  "/exclusao-dados": {
+    titulo: "Solicitação de Exclusão de Dados · brhorn",
+    descricao: "Como pedir à brhorn a exclusão dos seus dados.",
+    canonical: "/exclusao-dados",
+  },
 };
-
-const ROTAS_INDEXAVEIS_SEM_SEO = ["/politica-privacidade", "/termos-uso", "/exclusao-dados"];
 
 const meta = (seletor: string, criar: () => HTMLElement) => {
   let el = document.head.querySelector<HTMLElement>(seletor);
@@ -85,7 +100,7 @@ export const aplicarSeo = (caminho: string) => {
 
   if (!seo) {
     // 404 e rotas de redirecionamento não entram no índice
-    if (!ROTAS_INDEXAVEIS_SEM_SEO.includes(limpo)) metaNome("robots", "noindex");
+    metaNome("robots", "noindex");
     return;
   }
   robots?.remove();

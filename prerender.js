@@ -12,7 +12,11 @@ const PORT = 45678;
 // Rotas que vão ao Google: cada uma vira dist/<rota>.html com o HTML pronto (URL sem barra no fim:
 // o Pages serve /rota direto do rota.html; na Vercel, via cleanUrls no vercel.json).
 // Manter igual a src/lib/seo.ts e public/sitemap.xml.
-const ROTAS_SEO = ['/', '/configuracao-de-agentes', '/axion', '/viaserra'];
+const ROTAS_SEO = [
+    '/', '/configuracao-de-agentes', '/axion', '/viaserra',
+    // Páginas legais: o Meta e o Google leem o endereço direto, sem JavaScript (DEV-0100).
+    '/politica-privacidade', '/termos-uso', '/exclusao-dados',
+];
 // O template original fica em memória: a home pré-renderizada não pode virar o shell das outras rotas.
 const TEMPLATE = fs.readFileSync(TARGET_FILE);
 

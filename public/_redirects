@@ -15,6 +15,9 @@
 /ecommerce                  /configuracao-de-agentes   301
 /automacoes-personalizadas  /configuracao-de-agentes   301
 
-# Rota do app sem página estática: entrega o app direto. O 404.html desliga o fallback de SPA do
-# Pages, então rota nova do app sem .html precisa de linha aqui.
-/exclusao-dados             /                          200
+# Endereço antigo da exclusão de dados (DEV-0100)
+/data-delecao               /exclusao-dados            301
+/data-delecao.html          /exclusao-dados            301
+
+# O 404.html desliga o fallback de SPA do Pages: rota nova do app que não esteja no prerender.js
+# precisa de uma linha aqui (/rota  /  200).

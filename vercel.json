@@ -10,6 +10,11 @@
             "source": "/pousadas",
             "destination": "/viaserra",
             "permanent": true
+        },
+        {
+            "source": "/data-delecao",
+            "destination": "/exclusao-dados",
+            "permanent": true
         }
     ],
     "rewrites": [
