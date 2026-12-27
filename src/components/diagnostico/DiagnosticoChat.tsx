@@ -7,6 +7,7 @@ import { useDiagnostico } from "./useDiagnostico";
 import { EVENTO_ABRIR } from "./abrir";
 import { CLASSE_BOTAO_PRIMARIO } from "./BotaoDiagnostico";
 import { CLASSE_BOTAO_SECUNDARIO } from "@/components/home/classes";
+import { CONTATO_ROTINA_WHATSAPP, whatsappLink } from "@/lib/contato";
 
 // DEV-0004: chat de diagnóstico. Abre por abrirDiagnostico() (o botão "Fazer diagnóstico"
 // é da DEV-0005) ou, até lá, só com ?diagnostico=1 na URL, para o teste da Fase 1.
@@ -15,6 +16,19 @@ const FOCO =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-focus)]";
 const BOTAO_PRIMARIO = CLASSE_BOTAO_PRIMARIO;
 const BOTAO_SECUNDARIO = CLASSE_BOTAO_SECUNDARIO;
+
+// Saída quando o chat falha: quem já começou a contar a rotina não fica sem caminho.
+const ContinuarNoWhatsapp = ({ origem }: { origem: string | null }) => (
+  <a
+    href={whatsappLink(CONTATO_ROTINA_WHATSAPP.mensagem)}
+    target="_blank"
+    rel="noopener noreferrer"
+    onClick={() => registrarContato("Contact", origem ?? "chat", "whatsapp")}
+    className={BOTAO_PRIMARIO}
+  >
+    Continuar no WhatsApp
+  </a>
+);
 
 function Progresso({ etapa, total }: { etapa: number; total: number }) {
   const pct = total ? Math.round((Math.min(etapa, total) / total) * 100) : 0;
@@ -123,7 +137,8 @@ const DiagnosticoChat = () => {
                 </a>
                 .
               </p>
-              {d.erro && <p className="mt-[var(--space-md)] text-sm text-[color:var(--color-error)]">{d.erro}</p>}
+              {d.erro && <p role="alert" className="mt-[var(--space-md)] text-sm text-[color:var(--color-error)]">{d.erro}</p>}
+              {d.oferecerWhatsapp && <div className="mt-[var(--space-sm)] flex flex-col sm:items-start"><ContinuarNoWhatsapp origem={origem} /></div>}
               <div className="mt-[var(--space-lg)] flex flex-col gap-[var(--space-sm)] sm:flex-row">
                 <button type="button" className={BOTAO_PRIMARIO} onClick={() => void d.aceitar()} disabled={d.enviando}>
                   {d.enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Concordo e quero começar"}
@@ -159,9 +174,10 @@ const DiagnosticoChat = () => {
 
           {d.fase === "erro" && (
             <div className="rounded-[var(--radius-card)] border border-t-rule bg-t-paper p-[var(--space-lg)]">
-              <p className="text-t-ink">{d.erro}</p>
-              <div className="mt-[var(--space-lg)] flex flex-col gap-[var(--space-sm)] sm:flex-row">
-                <button type="button" className={BOTAO_PRIMARIO} onClick={() => { if (origem) void d.abrir(origem); }}>
+              <p role="alert" className="text-t-ink">{d.erro}</p>
+              <div className="mt-[var(--space-lg)] flex flex-col gap-[var(--space-sm)] sm:flex-row sm:flex-wrap">
+                {d.oferecerWhatsapp && <ContinuarNoWhatsapp origem={origem} />}
+                <button type="button" className={d.oferecerWhatsapp ? BOTAO_SECUNDARIO : BOTAO_PRIMARIO} onClick={() => { if (origem) void d.abrir(origem); }}>
                   Começar de novo
                 </button>
                 <button type="button" className={BOTAO_SECUNDARIO} onClick={() => setOrigem(null)}>
@@ -190,7 +206,8 @@ const DiagnosticoChat = () => {
                 ))}
               </div>
             )}
-            {d.erro && <p className="mb-[var(--space-xs)] text-sm text-[color:var(--color-error)]">{d.erro}</p>}
+            {d.erro && <p role="alert" className="mb-[var(--space-xs)] text-sm text-[color:var(--color-error)]">{d.erro}</p>}
+            {d.oferecerWhatsapp && <div className="mb-[var(--space-sm)] flex flex-col sm:items-start"><ContinuarNoWhatsapp origem={origem} /></div>}
             <form onSubmit={aoSubmeter} className="flex items-end gap-[var(--space-xs)]">
               <label htmlFor="diagnostico-texto" className="sr-only">
                 Sua resposta

@@ -19,6 +19,7 @@ export function useDiagnostico() {
   const [opcoes, setOpcoes] = useState<string[] | undefined>();
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [oferecerWhatsapp, setOferecerWhatsapp] = useState(false);
   const sessao = useRef<string | null>(null);
   const seq = useRef(0);
   const origemChat = useRef("");
@@ -30,6 +31,8 @@ export function useDiagnostico() {
   const falhar = (e: unknown, fatal: boolean) => {
     const msg = e instanceof ErroChat ? e.message : "Algo deu errado. Tente de novo.";
     setErro(msg);
+    // sem servidor, servidor com falha ou limite atingido: tentar de novo pode não resolver
+    setOferecerWhatsapp(!(e instanceof ErroChat) || e.status === 0 || e.status === 429 || e.status >= 500);
     if (fatal || (e instanceof ErroChat && [404, 409].includes(e.status))) setFase("erro");
   };
 
@@ -38,6 +41,7 @@ export function useDiagnostico() {
     sessao.current = null;
     setMensagens([]);
     setErro(null);
+    setOferecerWhatsapp(false);
     setOpcoes(undefined);
     setEtapa(0);
     setFase("carregando");
@@ -54,6 +58,7 @@ export function useDiagnostico() {
   const aceitar = useCallback(async () => {
     setEnviando(true);
     setErro(null);
+    setOferecerWhatsapp(false);
     try {
       const s = await apiDiagnostico.aceitar();
       sessao.current = s.sessao_id;
@@ -76,6 +81,7 @@ export function useDiagnostico() {
     enviandoMensagem.current = true;
     setEnviando(true);
     setErro(null);
+    setOferecerWhatsapp(false);
     acrescentar("visitante", t);
     try {
       const p = await apiDiagnostico.enviar(id, t);
@@ -102,5 +108,5 @@ export function useDiagnostico() {
     }
   }, []);
 
-  return { fase, inicio, mensagens, etapa, total, opcoes, enviando, erro, abrir, aceitar, enviar };
+  return { fase, inicio, mensagens, etapa, total, opcoes, enviando, erro, oferecerWhatsapp, abrir, aceitar, enviar };
 }

@@ -34,11 +34,12 @@ const MENSAGENS: Record<number, string> = {
   404: "Esta conversa expirou. Comece um novo diagnóstico.",
   409: "Esta conversa já foi encerrada.",
   429: "Muitas mensagens em pouco tempo. Espere um pouco e tente de novo.",
-  503: "O diagnóstico está indisponível agora. Tente mais tarde.",
 };
 
+const FORA_DO_AR = "O chat não conseguiu responder agora. Você pode continuar pelo WhatsApp.";
+
 async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
-  if (!BASE) throw new ErroChat(0, "O diagnóstico não está configurado neste ambiente.");
+  if (!BASE) throw new ErroChat(0, FORA_DO_AR);
   let r: Response;
   try {
     r = await fetch(`${BASE}${caminho}`, {
@@ -46,8 +47,10 @@ async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
   } catch {
-    throw new ErroChat(0, "Sem conexão com o diagnóstico. Verifique a internet e tente de novo.");
+    throw new ErroChat(0, "O chat não respondeu. Confira a internet e tente de novo, ou continue pelo WhatsApp.");
   }
+  // Falha do servidor: o texto técnico não ajuda quem está visitando.
+  if (r.status >= 500) throw new ErroChat(r.status, FORA_DO_AR);
   if (!r.ok) {
     let erro = "";
     try {
