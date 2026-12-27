@@ -13,5 +13,5 @@ export const LINKEDIN_BRHORN_URL = "https://www.linkedin.com/company/brhorn/";
 export const INSTAGRAM_URL = "https://www.instagram.com/brhorn_ia/";
 export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61579100998129&locale=pt_BR";
 
-export const whatsappLink = (mensagem = "Olá! Vim pelo site da brhorn e quero conversar sobre um agente de IA.") =>
+export const whatsappLink = (mensagem = "Olá! Vim pelo site da brhorn e quero conversar sobre um aplicativo sob medida.") =>
   `https://wa.me/${TELEFONE_E164}?text=${encodeURIComponent(mensagem)}`;

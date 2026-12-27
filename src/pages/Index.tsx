@@ -1,5 +1,5 @@
 import { SiteHeader } from "@/components/home/SiteHeader";
-import { HeroSection } from "@/components/home/HeroSection";
+import { PecaQueFaltava } from "@/components/home/peca/PecaQueFaltava";
 import { FasesSection } from "@/components/home/FasesSection";
 import { CasosSection } from "@/components/home/CasosSection";
 import { RotinaDemo } from "@/components/home/RotinaDemo";
@@ -21,7 +21,7 @@ const Index = () => {
       </a>
       <SiteHeader inicio />
       <main id="conteudo" tabIndex={-1}>
-        <HeroSection />
+        <PecaQueFaltava />
         <CasosSection />
         <RotinaDemo />
         <FasesSection />

@@ -26,16 +26,17 @@ const ConfiguracaoAgentes = () => {
       >
         Pular para o conteúdo
       </a>
-      <SiteHeader />
+      <SiteHeader mensagemWhatsapp={MSG_WHATSAPP} />
       <main id="conteudo-agentes" tabIndex={-1}>
         <section className="agentes-hero py-8 lg:py-16" aria-labelledby="agentes-titulo">
           <div className="agentes-container agentes-hero-grid grid gap-6">
             <div className="agentes-hero-copy">
+              <p className="mb-3 font-mono text-sm text-t-accent">Agente de IA</p>
               <h1 id="agentes-titulo" className="max-w-[16ch] text-[length:var(--text-display-hero)] leading-[1.04]">
-                Agente de IA <span className="text-t-accent">para a sua rotina.</span>
+                IA dentro do aplicativo, <span className="text-t-accent">onde ela ajuda.</span>
               </h1>
               <p className="mt-4 max-w-[37ch] text-lg text-t-muted">
-                Delegue o trabalho repetitivo. A brhorn faz a automação com IA de acordo com a sua rotina e as regras da sua equipe.
+                O agente de IA lê o e-mail, o PDF e a mensagem que chegam cada um de um jeito, e entrega os dados conferidos ao aplicativo da sua empresa.
               </p>
             </div>
             <figure className="agentes-hero-foto">
@@ -56,7 +57,7 @@ const ConfiguracaoAgentes = () => {
                 Conversar sobre minha rotina <ArrowRight size={18} aria-hidden="true" />
               </a>
               <a href="#delegar" className={`${CLASSE_LINK_TEXTO} min-h-11`}>
-                Ver um exemplo <ArrowDown size={18} aria-hidden="true" />
+                Experimentar <ArrowDown size={18} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -68,8 +69,8 @@ const ConfiguracaoAgentes = () => {
           <div className="grid gap-6 md:grid-cols-2 md:items-end">
             <Cabeca
               id="como-funciona"
-              titulo="Começamos pela sua rotina."
-              texto="Você conta como o trabalho acontece hoje. A gente define com você o que vale delegar e configura o agente nas ferramentas que fizerem sentido."
+              titulo="A IA entra só onde faz falta."
+              texto="Você conta como o trabalho acontece hoje. A brhorn separa o que uma regra simples resolve do que precisa de leitura, e o agente cuida só dessa parte."
             />
             <p id="seguranca" className="max-w-[42ch] text-t-muted">
               O agente recebe só os acessos necessários. Você decide quais ações precisam de aprovação.
@@ -77,10 +78,10 @@ const ConfiguracaoAgentes = () => {
           </div>
         </Secao>
       </main>
-      <Footer>
+      <Footer mensagemWhatsapp={MSG_WHATSAPP}>
         <FechoCarta
-          titulo="Qual tarefa você gostaria de delegar?"
-          texto="Pode ser uma tarefa sua ou um processo que passa por várias pessoas."
+          titulo="O que chega bagunçado na sua empresa?"
+          texto="Conte de onde vem e em qual sistema precisa entrar."
           mensagemWhatsapp={MSG_WHATSAPP}
           onWhatsappClick={() => trackWhatsapp("agentes_final_whatsapp")}
         />

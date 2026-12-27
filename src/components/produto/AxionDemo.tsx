@@ -1,67 +1,18 @@
-import { useState, type ReactNode } from "react";
-import {
-  ArrowDown,
-  Camera,
-  Check,
-  CircleCheck,
-  ClipboardList,
-  FileText,
-  MapPin,
-  MessageCircle,
-  Package,
-} from "lucide-react";
-
-const ETAPAS = [
-  {
-    id: "problema",
-    nome: "WhatsApp",
-    titulo: "O pedido chega do jeito que o cliente escreve.",
-    texto: "O revendedor usa o WhatsApp que já conhece. Pode mandar uma mensagem, a foto da lista ou um PDF.",
-  },
-  {
-    id: "entende",
-    nome: "Conferência",
-    titulo: "O Axion confere o pedido com as regras da empresa.",
-    texto: "Consulta catálogo e preços, converte caixas em unidades e identifica o dia de entrega da região.",
-  },
-  {
-    id: "confirmacao",
-    nome: "Confirmação",
-    titulo: "O revendedor confere antes de confirmar.",
-    texto: "O Axion devolve um resumo da compra e da entrega para o revendedor conferir ali mesmo, na conversa.",
-  },
-  {
-    id: "registro",
-    nome: "Painel",
-    titulo: "O pedido aparece no painel.",
-    texto: "A equipe vê o que foi pedido, quando sai para entrega e o que ficou combinado com o cliente.",
-  },
-] as const;
+import { useState } from "react";
+import { Check, ClipboardList, MapPin, MessageCircle, Package } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { AxionPedido, ETAPAS_AXION } from "./AxionPedido";
 
 const ITENS = [
   { nome: "Café", caixas: 3, unidades: 36 },
   { nome: "Leite", caixas: 6, unidades: 72 },
 ];
 const TOTAL_CAIXAS = ITENS.reduce((total, item) => total + item.caixas, 0);
-const TOTAL_UNIDADES = ITENS.reduce((total, item) => total + item.unidades, 0);
 
 const FICHA = "Pedido #024";
 const CLIENTE = "Mercado do bairro";
 const ROTA = "Rota Sul";
-const ENTREGA = "Quinta-feira";
 const MENSAGEM = "Bom dia! Manda 3 caixas de café e 6 de leite pra quinta?";
-
-function Folha({ titulo, detalhe, children }: { titulo: string; detalhe?: string; children: ReactNode }) {
-  return (
-    <div className="axion-sheet">
-      <div className="axion-sheet-header">
-        <strong>{titulo}</strong>
-        {detalhe && <span>{detalhe}</span>}
-      </div>
-      <div className="axion-sheet-body">{children}</div>
-    </div>
-  );
-}
 
 function ItensPedido() {
   return (
@@ -85,69 +36,37 @@ function Entrega() {
   );
 }
 
-const CENAS = [
-  <Folha titulo={CLIENTE} detalhe="WhatsApp">
-    <div className="axion-message axion-message-client">{MENSAGEM}</div>
-    <ul className="axion-formats" aria-label="Formatos aceitos">
-      <li><MessageCircle size={16} aria-hidden="true" /> Mensagem</li>
-      <li><Camera size={16} aria-hidden="true" /> Foto</li>
-      <li><FileText size={16} aria-hidden="true" /> PDF</li>
-    </ul>
-  </Folha>,
-  <Folha titulo="Catálogo e entrega" detalhe={FICHA}>
-    <ItensPedido />
-    <Entrega />
-  </Folha>,
-  <Folha titulo={CLIENTE} detalhe="WhatsApp">
-    <div className="axion-message">
-      Separei 3 caixas de café e 6 de leite. Sua rota entrega na quinta. Posso confirmar?
-    </div>
-    <div className="axion-message axion-message-client">Pode confirmar!</div>
-  </Folha>,
-  <Folha titulo={FICHA} detalhe="Painel do Axion">
-    <div className="axion-confirmed"><CircleCheck size={19} aria-hidden="true" /> Pedido registrado</div>
-    <dl className="axion-order">
-      <div><dt>Cliente</dt><dd>{CLIENTE}</dd></div>
-      <div><dt>Itens</dt><dd>{TOTAL_CAIXAS} caixas · {TOTAL_UNIDADES} unidades</dd></div>
-      <div><dt>Entrega</dt><dd>{ROTA} · {ENTREGA}</dd></div>
-    </dl>
-  </Folha>,
+const TEXTOS = [
+  "Mensagem, foto da lista ou PDF, no WhatsApp que o revendedor já usa.",
+  "Consulta catálogo e preços, converte caixas em unidades e acha o dia de entrega da região.",
+  "O resumo volta na conversa, e o revendedor confere ali mesmo.",
+  "A equipe vê o que foi pedido, quando sai e o que ficou combinado.",
 ];
 
 export function AxionDemo() {
+  const [etapa, setEtapa] = useState(0);
   return (
     <section id="como-funciona" className="axion-flow" aria-labelledby="axion-flow-title">
       <div className="axion-wrap">
         <div className="axion-section-heading">
           <div>
-            <h2 id="axion-flow-title">Da conversa<br /> ao pedido.</h2>
-            <p>Acompanhe um pedido do início ao fim.</p>
+            <h2 id="axion-flow-title">Da conversa ao pedido.</h2>
+            <p>Mande um pedido como se fosse o revendedor e acompanhe até o painel.</p>
           </div>
-          <span className="axion-label">Exemplo ilustrativo</span>
         </div>
-        <div className="axion-folders">
-          {ETAPAS.map(({ id, nome, titulo, texto }, indice) => (
-            <article id={id} className="axion-folder" key={id} aria-labelledby={`axion-${id}-title`}>
-              <div className="axion-folder-tab"><span>0{indice + 1}</span>{nome}</div>
-              <div className="axion-folder-page">
-                <div className="axion-folder-copy">
-                  <div className="axion-step-meter" aria-hidden="true">
-                    {ETAPAS.map((etapa, posicao) => <span key={etapa.id} data-completa={posicao <= indice} />)}
-                  </div>
-                  <h3 id={`axion-${id}-title`}>{titulo}</h3>
-                  <p>{texto}</p>
-                  <a
-                    href={`#${ETAPAS[indice + 1]?.id ?? "painel"}`}
-                    className="axion-next"
-                    aria-label={indice === ETAPAS.length - 1 ? "Explorar o painel" : `Próxima etapa: ${ETAPAS[indice + 1].nome}`}
-                  >
-                    <ArrowDown size={18} aria-hidden="true" />
-                  </a>
-                </div>
-                <div className="axion-folder-visual">{CENAS[indice]}</div>
-              </div>
-            </article>
-          ))}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-center lg:gap-12">
+          <ol className="order-2 grid gap-3 sm:grid-cols-2 lg:order-1 lg:grid-cols-1">
+            {ETAPAS_AXION.map((nome, i) => {
+              const feita = etapa > i;
+              return (
+                <li key={nome} className={cn("border-l-2 pl-4 transition-colors duration-500", feita ? "border-t-accent" : "border-t-rulestrong")}>
+                  <h3 className={cn("max-w-none text-xl transition-colors duration-500", feita && "text-t-accent")}>{nome}</h3>
+                  <p className="mt-1 text-sm text-t-muted">{TEXTOS[i]}</p>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="order-1 min-w-0 lg:order-2"><AxionPedido aoMudar={setEtapa} /></div>
         </div>
       </div>
     </section>

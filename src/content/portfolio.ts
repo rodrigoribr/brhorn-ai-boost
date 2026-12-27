@@ -1,68 +1,38 @@
-// Portfólio da home. As capas mostram cenas de uso dos projetos.
-//
-// Vídeo: coloque o arquivo em public/videos/ e preencha `video` (mp4 H.264, 8 a 15 s, sem som, 1280x800 ou
-// 16:10, até ~2 MB) e `poster` (o primeiro quadro em .jpg/.webp). O roteiro descreve o conteúdo do vídeo para leitores de tela.
+// Projetos da home. Cada um aparece com o aplicativo funcionando (components/produto), com dados de exemplo.
 //
 // 🚫 O Agente BOM / wibom não entra (decisão de 2026-10-19, ligado à Versigent).
-// A leitura de documentos aparece como capacidade do agente. Demonstrações usam só material próprio.
-// O agente de IA abre a faixa da home.
-// ViaSerra: o sistema NÃO fala com o hóspede; quem usa é o gestor da pousada, com login. O vídeo mostra o gestor.
+// ViaSerra: o sistema NÃO fala com o hóspede; quem usa é o gestor da pousada, com login.
+// O agente de IA é um serviço, não um projeto: fica numa linha abaixo dos aplicativos (2026-12-26).
 
 export interface Projeto {
-  id: string;
+  id: "axion" | "viaserra";
   nome: string;
-  tipo: string;
-  situacao?: string;
-  capa?: { src: string; alt: string };
-  detalhe?: { texto: string; area: readonly [number, number, number, number] };
+  texto: string;
   destaque?: string;
-  roteiro: [string, string, string];
-  link?: { to: string; label: string };
-  video?: string;
-  poster?: string;
-  publicado: boolean;
+  /** O que experimentar na demonstração. */
+  convite: string;
+  link: { to: string; label: string };
 }
 
 export const PROJETOS: Projeto[] = [
   {
-    id: "agente-ia",
-    nome: "Agente de IA",
-    tipo: "Lê documentos, confere dados e automatiza tarefas repetitivas.",
-    situacao: "Serviço de configuração",
-    capa: {
-      src: "/projetos/agente-terceiro-turno.webp",
-      alt: "Um agente de IA trabalha à noite. O monitor mostra tarefas concluídas e uma exceção aguardando revisão.",
-    },
-    detalhe: { texto: "Exceção separada para revisão", area: [48, 42, 35, 9] },
-    roteiro: ["Recebe tarefas e documentos", "Lê e confere os dados conforme as regras", "Separa exceções para revisão"],
-    link: { to: "/configuracao-de-agentes", label: "Ver serviço" },
-    publicado: true,
-  },
-  {
     id: "axion",
     nome: "Axion",
-    tipo: "Pedidos via WhatsApp com IA",
-    capa: {
-      src: "/projetos/axion-expedicao.webp",
-      alt: "Um celular confirma um pedido ao lado de caixas e uma lista de itens numa mesa de expedição.",
-    },
-    detalhe: { texto: "Confirmação do pedido", area: [57.5, 54, 15, 11.5] },
+    texto: "O revendedor pede pelo WhatsApp do jeito que escreve. O pedido chega conferido ao painel da empresa.",
     destaque: "50 revendedores no piloto",
-    roteiro: ["O revendedor pede pelo WhatsApp", "O agente confere e confirma", "O pedido fica registrado"],
-    link: { to: "/axion", label: "Ver projeto" },
-    publicado: true,
+    convite: "Mande um pedido e veja ele aparecer no painel.",
+    link: { to: "/axion", label: "Conhecer o Axion" },
   },
   {
     id: "viaserra",
     nome: "ViaSerra",
-    tipo: "Gestão de pousadas",
-    capa: {
-      src: "/projetos/viaserra-recepcao.webp",
-      alt: "Um calendário de ocupação no tablet, ao lado das chaves de uma pousada na serra.",
-    },
-    detalhe: { texto: "Reserva no calendário", area: [61.4, 55.8, 9.6, 5.8] },
-    roteiro: ["O gestor registra a reserva", "O calendário mostra a ocupação", "Lotação e receita no painel"],
+    texto: "As reservas da pousada num calendário só. O mesmo quarto não aceita duas famílias nas mesmas datas.",
+    convite: "Tente pôr a família Lima no quarto da família Costa.",
     link: { to: "/viaserra", label: "Conhecer o ViaSerra" },
-    publicado: true,
   },
 ];
+
+export const AGENTE = {
+  texto: "Quando a rotina pede leitura de e-mail, PDF ou mensagem, um agente de IA entra no aplicativo.",
+  link: { to: "/configuracao-de-agentes", label: "Ver como a IA ajuda" },
+};

@@ -18,7 +18,14 @@
   .viaserra-demo-toque { display: block; }
 }
 
+/* as cores também aqui: na home não existe .viaserra-page */
 .viaserra-demo-app {
+  --via-green: #275440;
+  --via-green-dark: #1c3c2f;
+  --via-green-soft: #dceadd;
+  --via-white: #fffefa;
+  --via-ease: cubic-bezier(.22, 1, .36, 1);
+  color: var(--color-ink);
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-rule);
@@ -194,8 +201,14 @@
   }
 
   .viaserra-demo-texto { grid-area: texto; }
-  .viaserra-demo-app { grid-area: app; }
+  .viaserra-demo-grid > .viaserra-demo-app { grid-area: app; }
   .viaserra-demo-cta { grid-area: cta; }
   .viaserra-demo-cal { grid-template-rows: 2rem repeat(var(--quartos), 3.5rem); font-size: .875rem; }
   .viaserra-demo-corpo { grid-template-rows: repeat(var(--quartos), 3.5rem); }
+}
+
+/* Celular estreito: os cinco botões cabem na linha sem cortar o "Recomeçar". */
+@media (max-width: 400px) {
+  .viaserra-demo-controles > div { gap: .25rem; }
+  .viaserra-demo-controles .viaserra-demo-reiniciar { padding-inline: .5rem; }
 }

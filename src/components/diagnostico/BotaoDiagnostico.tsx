@@ -12,6 +12,9 @@ import { abrirDiagnostico } from "./abrir";
 export const CHAT_ATIVO = import.meta.env.VITE_DIAGNOSTICO_ATIVO === "1";
 
 const MSG_WHATSAPP =
+  "Olá! Vim pelo site da brhorn e quero fazer um diagnóstico para um aplicativo sob medida na minha empresa.";
+// quem está na página do serviço de agentes continua falando de agentes
+const MSG_AGENTES =
   "Olá! Vim pelo site da brhorn e quero fazer um diagnóstico de agentes de IA para a minha empresa.";
 
 interface Props {
@@ -70,7 +73,7 @@ export const BotaoDiagnosticoFixo = () => {
     )}>
       <BotaoDiagnostico
         origem="botao_fixo"
-        mensagemWhatsapp={naHome ? CONTATO_ROTINA_WHATSAPP.mensagem : undefined}
+        mensagemWhatsapp={naHome ? CONTATO_ROTINA_WHATSAPP.mensagem : pathname === "/configuracao-de-agentes" ? MSG_AGENTES : undefined}
         className="pointer-events-auto inline-flex h-12 items-center rounded-full border border-t-rule bg-t-accent pl-4 pr-5 font-medium text-t-accentink shadow-[var(--shadow-float)] transition-colors duration-micro hover:bg-t-accenthover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-focus)]"
       >
         <MessageSquareText className="mr-2 h-4 w-4" aria-hidden="true" />

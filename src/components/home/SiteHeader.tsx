@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 // Links absolutos para funcionarem também fora da home.
 const links = [
+  { href: "/#casos", label: "Aplicativos" },
   { href: "/#como-funciona", label: "Como funciona" },
-  { href: "/#casos", label: "Casos" },
   { href: "/configuracao-de-agentes", label: "Agente de IA" },
   { href: "/#contato", label: "Contato" },
 ];
@@ -24,7 +24,7 @@ const CLASSE_CONVERSAR =
  * percorre b → r → h → o → r → n e ele para na pose inteira. Passar o mouse ou focar o logo repete. Ao rolar a página, as
  * letras acompanham o scroll (para frente ou para trás) e voltam à pose inteira quando ele para.
  */
-export const SiteHeader = ({ inicio = false, acao }: { inicio?: boolean; acao?: ReactNode }) => {
+export const SiteHeader = ({ inicio = false, acao, mensagemWhatsapp }: { inicio?: boolean; acao?: ReactNode; mensagemWhatsapp?: string }) => {
   const [rodada, setRodada] = useState(0);
   const [menuAberto, setMenuAberto] = useState(false);
   const menuId = useId();
@@ -83,7 +83,7 @@ export const SiteHeader = ({ inicio = false, acao }: { inicio?: boolean; acao?: 
                 Menu
               </button>
               <a
-                href={whatsappLink(inicio ? CONTATO_ROTINA_WHATSAPP.mensagem : undefined)}
+                href={whatsappLink(inicio ? CONTATO_ROTINA_WHATSAPP.mensagem : mensagemWhatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={inicio ? "Conversar no WhatsApp" : undefined}

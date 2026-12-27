@@ -10,10 +10,10 @@ import { EMAIL, FACEBOOK_URL, INSTAGRAM_URL, LINKEDIN_BRHORN_URL, LINKEDIN_URL, 
 
 const LINK = "inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-control)] hover:text-t-accent hover:underline";
 
-const CONTATOS = [
+const contatos = (mensagem?: string) => [
   {
     nome: "WhatsApp",
-    url: whatsappLink(),
+    url: whatsappLink(mensagem),
     Icone: MessageCircle,
     onClick: () => registrarContato("Contact", "rodape_whatsapp", "whatsapp"),
   },
@@ -70,7 +70,7 @@ export const FechoCarta = ({
   </section>
 );
 
-const Footer = ({ children }: { children?: ReactNode }) => (
+const Footer = ({ children, mensagemWhatsapp }: { children?: ReactNode; mensagemWhatsapp?: string }) => (
   <footer id="rodape" className="border-t border-t-rule bg-t-paper pb-28 text-t-muted sm:pb-14">
     <div className="mx-auto max-w-[var(--container)] px-[var(--gutter)]">
       {children}
@@ -81,7 +81,7 @@ const Footer = ({ children }: { children?: ReactNode }) => (
           <span>brhorn.com</span>
         </a>
         <nav aria-label="Contato e redes sociais" className="flex min-w-0 flex-wrap gap-1">
-          {CONTATOS.map(({ nome, url, Icone, novaAba = true, onClick }) => (
+          {contatos(mensagemWhatsapp).map(({ nome, url, Icone, novaAba = true, onClick }) => (
             <Tooltip key={nome}>
               <TooltipTrigger asChild>
                 <a
